@@ -1,10 +1,5 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { CursorTrail } from "@/components/CursorTrail";
-import { useReveal } from "@/hooks/useReveal";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
 
 interface PrivacySection {
   num: string;
@@ -62,23 +57,16 @@ const sections: PrivacySection[] = [
 ];
 
 export default function PrivacyPage() {
-  useReveal();
-
   return (
     <div className="relative min-h-screen bg-paper overflow-x-clip font-body">
-      <CursorTrail />
-
       <Header />
 
       <main style={{ paddingTop: "140px", paddingBottom: "80px" }} className="relative z-10">
         <div className="container mx-auto px-5 md:px-10">
           
           {/* ── Page Header ── */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8 }}
-            className="max-w-[1100px] text-left mb-16"
+          <div
+            className="rise max-w-[1100px] text-left mb-16"
           >
             <h1 className="font-heading text-4xl sm:text-7xl lg:text-[90px] font-black leading-[0.95] text-ink-dark tracking-tighter uppercase select-none mb-12">
               Политика <br />
@@ -91,7 +79,7 @@ export default function PrivacyPage() {
                 Мы ценим доверие наших пользователей и бережно относимся к безопасности ваших данных. В этом документе подробно описаны принципы сбора и обработки информации.
               </p>
             </div>
-          </motion.div>
+          </div>
 
           {/* ── Privacy Policy Content (Editorial layout) ── */}
           <div className="max-w-[900px] mx-auto mt-12 mb-20">

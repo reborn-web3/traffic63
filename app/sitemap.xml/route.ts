@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import { client } from "@/sanity/client";
+import { SERVICES } from "@/lib/services";
+import { NICHES } from "@/lib/niches";
 
 export const revalidate = 3600; // Кэшируем sitemap на 1 час
 
@@ -9,12 +11,18 @@ export async function GET() {
 
   // Статические страницы
   const staticUrls = [
-    { path: "/", priority: "1.0", changefreq: "daily" },
-    { path: "/services", priority: "0.8", changefreq: "weekly" },
-    { path: "/contacts", priority: "0.8", changefreq: "weekly" },
-    { path: "/blog", priority: "0.9", changefreq: "daily" },
-    { path: "/privacy", priority: "0.3", changefreq: "monthly" },
-    { path: "/terms", priority: "0.3", changefreq: "monthly" },
+    { path: "/", priority: "1.0", changefreq: "weekly" },
+    { path: "/services", priority: "0.9", changefreq: "monthly" },
+    ...SERVICES.map((s) => ({ path: `/services/${s.slug}`, priority: "0.9", changefreq: "monthly" })),
+    ...NICHES.map((n) => ({ path: `/for/${n.slug}`, priority: "0.8", changefreq: "monthly" })),
+    { path: "/prices", priority: "0.8", changefreq: "monthly" },
+    { path: "/works", priority: "0.7", changefreq: "monthly" },
+    { path: "/about", priority: "0.6", changefreq: "monthly" },
+    { path: "/contacts", priority: "0.7", changefreq: "monthly" },
+    { path: "/blog", priority: "0.7", changefreq: "weekly" },
+    { path: "/rkn", priority: "0.4", changefreq: "monthly" },
+    { path: "/privacy", priority: "0.2", changefreq: "yearly" },
+    { path: "/terms", priority: "0.2", changefreq: "yearly" },
   ];
 
   // Динамически загружаем статьи блога из Sanity

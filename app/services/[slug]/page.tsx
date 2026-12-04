@@ -1,65 +1,60 @@
 import { notFound } from "next/navigation";
-import { servicesData } from "@/lib/servicesData";
-import { ServiceClient } from "./ServiceClient";
 import type { Metadata } from "next";
-
-export async function generateStaticParams() {
-  return [
-    { slug: "web-development" },
-    { slug: "advertising" },
-    { slug: "chatbots" },
-    { slug: "smm" },
-  ];
-}
+import { LandingPage } from "@/components/sections/LandingPage";
+import { SERVICE_LINKS } from "@/lib/nav";
+import { SERVICES, getService } from "@/lib/services";
 
 type Props = {
   params: Promise<{ slug: string }>;
 };
 
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return SERVICES.map((s) => ({ slug: s.slug }));
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const data = servicesData[slug];
-
-  if (!data) {
-    return {
-      title: "Услуга не найдена — traffic63",
-    };
-  }
+  const data = getService(slug);
+  if (!data) return {};
+  const path = `/services/${slug}`;
 
   return {
-    title: data.title,
-    description: data.description,
-    keywords: data.keywords,
+    title: data.meta.title,
+    description: data.meta.description,
+    keywords: data.meta.keywords,
+    alternates: { canonical: path },
     openGraph: {
-      title: data.og.title,
-      description: data.og.description,
-      images: [{ url: data.og.image }],
-      url: data.og.url,
+      title: data.meta.title,
+      description: data.meta.description,
+      url: path,
       type: "website",
       siteName: "traffic63",
-    },
-    alternates: {
-      canonical: `/services/${slug}`,
+      locale: "ru_RU",
     },
   };
 }
 
-export default async function ServiceDetailPage({ params }: Props) {
+export default async function ServicePage({ params }: Props) {
   const { slug } = await params;
-  const data = servicesData[slug];
-
-  if (!data) {
-    notFound();
-  }
+  const data = getService(slug);
+  if (!data) notFound();
+  const path = `/services/${slug}`;
 
   return (
-    <>
-      <script
-        type="application/ld+json"
-        suppressHydrationWarning
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(data.jsonLd) }}
-      />
-      <ServiceClient data={data} />
-    </>
+    <LandingPage
+      data={data}
+      path={path}
+      crumbs={[
+        { name: "Услуги", path: "/services" },
+        { name: data.name, path },
+      ]}
+      related={{
+        title: "Остальные",
+        accent: "услуги",
+        links: SERVICE_LINKS.filter((l) => l.href !== path),
+      }}
+    />
   );
 }

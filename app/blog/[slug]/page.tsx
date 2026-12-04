@@ -1,7 +1,7 @@
 import { client } from "@/sanity/client";
 import { PostClient } from "./PostClient";
 import { notFound } from "next/navigation";
-import { getArticleJsonLd } from "@/app/seo/jsonld";
+import { getArticleJsonLd } from "@/lib/jsonld";
 import { urlFor } from "@/sanity/image";
 
 export const revalidate = 60;
@@ -99,7 +99,6 @@ export default async function BlogPostPage({
     <>
       <script
         type="application/ld+json"
-        suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <PostClient post={post} />

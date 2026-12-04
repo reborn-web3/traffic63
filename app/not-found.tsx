@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { CursorTrail } from "@/components/CursorTrail";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
@@ -12,8 +11,6 @@ export const metadata: Metadata = {
 export default function NotFound() {
   return (
     <div style={{ position: 'relative', minHeight: '100vh', display: 'flex', flexDirection: 'column', overflowX: 'hidden' }}>
-      <CursorTrail />
-
       <Header />
 
       <div className="not-found-wrapper">
@@ -30,8 +27,12 @@ export default function NotFound() {
             <div className="not-found-card" style={{ position: 'relative', zIndex: 1 }}>
               {/* Human character peeking above the top-right corner of the card */}
               <img
-                src="/404_human_no_bg.png"
-                alt="Sad human peeking"
+                src="/404_human.webp"
+                alt=""
+                width={480}
+                height={287}
+                loading="lazy"
+                decoding="async"
                 style={{
                   position: 'absolute',
                   bottom: '100%',
@@ -55,17 +56,16 @@ export default function NotFound() {
 
               <Link
                 href="/"
-                className="btn-primary"
-                style={{ justifyContent: 'center' }}
+                className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-xl bg-ink-blue hover:bg-coral-dark text-white font-body text-sm font-bold transition-colors shadow-md shadow-ink-blue/20"
               >
                 <svg
-                  style={{ width: 24, height: 24, transition: 'transform 0.3s' }}
-                  className="back-arrow"
+                  className="w-5 h-5"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
+                  aria-hidden="true"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
                 <span>Вернуться на главную</span>
               </Link>

@@ -1,12 +1,10 @@
 "use client";
 
-import { Header } from "@/components/Header";
-import { Footer } from "@/components/Footer";
-import { CTASection } from "@/components/CTASection";
+import { Header } from "@/components/layout/Header";
+import { Footer } from "@/components/layout/Footer";
+import { CTASection } from "@/components/sections/CTASection";
 import Image from "next/image";
 import Link from "next/link";
-import { CursorTrail } from "@/components/CursorTrail";
-import { useReveal } from "@/hooks/useReveal";
 import { urlFor } from "@/sanity/image";
 
 interface BlogPost {
@@ -22,108 +20,95 @@ interface BlogPost {
 }
 
 export function formatRussianDate(dateStr: string): string {
-  if (!dateStr) return '';
+  if (!dateStr) return "";
   const date = new Date(dateStr);
   if (isNaN(date.getTime())) return dateStr;
-  
-  return date.toLocaleDateString('ru-RU', {
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  }).replace(' г.', '');
+
+  return date
+    .toLocaleDateString("ru-RU", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    })
+    .replace(" г.", "");
 }
 
 export function BlogClient({ posts }: { posts: BlogPost[] }) {
-  useReveal();
-
   const featuredPost = posts[0];
   const regularPosts = posts.slice(1);
 
   return (
     <div className="relative min-h-screen bg-paper overflow-x-clip font-body">
-      <CursorTrail />
-
       <Header />
 
-      <main className="relative z-10 pt-32 pb-24 md:pt-40 md:pb-32">
-        <div className="container mx-auto px-5 md:px-10">
-          
+      <main className="relative z-10 pt-28 pb-16 md:pt-36 md:pb-24">
+        <div className="container mx-auto px-5 md:px-10 max-w-6xl">
           {/* ── Page Header ── */}
-          <div className="max-w-3xl mb-16 reveal">
-            <h1 className="font-heading text-4xl sm:text-7xl lg:text-[110px] font-black leading-[0.95] text-ink-dark tracking-tighter uppercase select-none mb-12">
-              Наш <br />
-              <span className="font-serif italic text-coral lowercase font-normal tracking-normal">блог</span>
+          <div className="max-w-3xl mb-12 md:mb-14 text-left">
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold leading-[1.1] text-ink-dark tracking-tight mb-4">
+              Наш{" "}
+              <span className="font-editorial italic text-coral font-medium">
+                блог
+              </span>
             </h1>
 
-            {/* Description Row (border-t separated) */}
-            <div className="border-t border-line-blue pt-10 text-left">
-              <p className="font-body text-lg md:text-xl lg:text-[22px] text-pencil leading-relaxed font-medium max-w-[720px]">
-                Делимся практическим опытом, кейсами автоматизации и секретами performance-маркетинга. Всё, что помогает вашему бизнесу расти быстрее.
-              </p>
-            </div>
+            <p className="font-body text-base sm:text-lg text-pencil leading-relaxed max-w-2xl">
+              Практические разборы, кейсы по рекламе, SMM, созданию сайтов и автоматизации общения с клиентами.
+            </p>
           </div>
 
           {/* ── FEATURED POST ── */}
           {featuredPost && (
-            <div className="reveal mb-16 md:mb-20">
-              <Link 
+            <div className="mb-12 md:mb-16">
+              <Link
                 href={`/blog/${featuredPost.slug.current}`}
-                className="group flex flex-col lg:flex-row bg-paper-dark border border-line-blue/60 rounded-[32px] overflow-hidden hover:shadow-lg hover:-translate-y-1.5 transition-all duration-500 relative"
-                style={{ textDecoration: "none" }}
+                className="group flex flex-col lg:flex-row bg-paper-dark/60 dark:bg-paper-dark border border-line-blue rounded-[28px] overflow-hidden hover:shadow-md hover:border-pencil/40 transition-all duration-200"
               >
-                {/* SVG Blueprint Grid Background */}
-                <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-20" xmlns="http://www.w3.org/2000/svg">
-                  <defs>
-                    <pattern id="featured-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-                      <path d="M 24 0 L 0 0 0 24" fill="none" stroke="var(--line-blue)" strokeWidth="0.8" />
-                    </pattern>
-                  </defs>
-                  <rect width="100%" height="100%" fill="url(#featured-grid)" />
-                </svg>
-
-                {/* Left Side: Text Details */}
-                <div className="p-8 md:p-12 lg:w-3/5 flex flex-col justify-between relative z-10">
+                <div className="p-7 md:p-10 lg:w-3/5 flex flex-col justify-between text-left">
                   <div>
-                    <div className="flex flex-wrap items-center gap-4 mb-6">
-                      <span className="font-heading text-[10px] font-bold tracking-wider text-coral uppercase bg-coral-light/10 border border-coral/10 px-3 py-1 rounded-full">
-                        🔥 Главная статья / {featuredPost.category || 'Блог'}
+                    <div className="flex flex-wrap items-center gap-3 mb-5">
+                      <span className="font-heading text-[11px] font-bold text-ink-blue bg-ink-blue/10 px-3 py-1 rounded-full">
+                        {featuredPost.category || "Статья"}
                       </span>
                       <span className="text-xs text-pencil font-medium">
-                        {formatRussianDate(featuredPost.date || '')} • {featuredPost.readTime || '5 мин'} чтения
+                        {formatRussianDate(featuredPost.date || "")} •{" "}
+                        {featuredPost.readTime || "5 мин"} чтения
                       </span>
                     </div>
 
-                    <h2 className="font-heading text-2xl md:text-4xl font-extrabold text-ink-dark leading-tight group-hover:text-coral transition-colors duration-300 mb-6">
+                    <h2 className="font-heading text-2xl md:text-3xl font-extrabold text-ink-dark leading-snug group-hover:text-coral transition-colors duration-200 mb-4">
                       {featuredPost.title}
                     </h2>
 
-                    <p className="font-body text-pencil text-base leading-relaxed mb-8 max-w-xl">
+                    <p className="font-body text-pencil text-sm sm:text-base leading-relaxed mb-6 max-w-xl">
                       {featuredPost.excerpt}
                     </p>
                   </div>
 
-                  <div className="flex items-center justify-between border-t border-line-blue/60 pt-6">
+                  <div className="flex items-center justify-between border-t border-line-blue/60 pt-5">
                     <span className="text-xs text-pencil font-semibold">
-                      {featuredPost.author || 'traffic63 Team'}
+                      {featuredPost.author || "Команда traffic63"}
                     </span>
-                    <div className="inline-flex items-center gap-2 text-ink-blue font-bold text-xs uppercase tracking-widest group-hover:text-coral transition-colors duration-300">
-                      Читать статью
-                      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" className="shrink-0 transition-transform duration-300 group-hover:translate-x-1">
-                        <path
-                          d="M3 8h10M9 4l4 4-4 4"
-                          stroke="currentColor"
-                          strokeWidth="2.5"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                        />
+                    <div className="inline-flex items-center gap-2 text-ink-blue font-bold text-xs sm:text-sm group-hover:text-coral transition-colors">
+                      <span>Читать статью</span>
+                      <svg
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2.4"
+                        className="shrink-0 transition-transform duration-200 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
                       </svg>
                     </div>
                   </div>
                 </div>
 
-                {/* Right Side: Image/Illustration */}
-                <div className="lg:w-2/5 min-h-[280px] bg-paper-dark border-t lg:border-t-0 lg:border-l border-line-blue/60 flex items-center justify-center p-8 relative z-10 overflow-hidden">
-                  <div className="relative w-48 h-48 sm:w-56 sm:h-56 transform group-hover:scale-105 group-hover:rotate-2 transition-all duration-750">
+                <div className="lg:w-2/5 min-h-[240px] bg-paper-dark border-t lg:border-t-0 lg:border-l border-line-blue/70 flex items-center justify-center p-8 overflow-hidden">
+                  <div className="relative w-44 h-44 sm:w-52 sm:h-52 transition-transform duration-300 group-hover:scale-105">
                     {featuredPost.image ? (
                       <Image
                         src={urlFor(featuredPost.image).width(400).url()}
@@ -134,7 +119,7 @@ export function BlogClient({ posts }: { posts: BlogPost[] }) {
                         priority
                       />
                     ) : (
-                      <div className="w-full h-full bg-line-blue/10 rounded-2xl" />
+                      <div className="w-full h-full bg-line-blue/20 rounded-2xl" />
                     )}
                   </div>
                 </div>
@@ -143,81 +128,59 @@ export function BlogClient({ posts }: { posts: BlogPost[] }) {
           )}
 
           {/* ── REGULAR POSTS GRID ── */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-10 mb-20">
-            {regularPosts.map((post, idx) => (
-              <div 
-                key={idx}
-                className="reveal flex"
-                style={{ transitionDelay: `${idx * 100}ms` }}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
+            {regularPosts.map((post) => (
+              <Link
+                key={post.slug.current}
+                href={`/blog/${post.slug.current}`}
+                className="group w-full bg-paper-dark/50 dark:bg-paper-dark border border-line-blue rounded-[26px] p-7 md:p-8 flex flex-col justify-between text-left hover:shadow-md hover:border-pencil/40 transition-all duration-200"
               >
-                <Link
-                  href={`/blog/${post.slug.current}`}
-                  className="group w-full bg-paper-dark border border-line-blue/60 rounded-[32px] overflow-hidden flex flex-col justify-between hover:shadow-lg hover:-translate-y-1.5 transition-all duration-500 relative"
-                  style={{ textDecoration: "none" }}
-                >
-                  {/* SVG Blueprint Grid Background */}
-                  <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-20" xmlns="http://www.w3.org/2000/svg">
-                    <defs>
-                      <pattern id={`grid-${idx}`} width="24" height="24" patternUnits="userSpaceOnUse">
-                        <path d="M 24 0 L 0 0 0 24" fill="none" stroke="var(--line-blue)" strokeWidth="0.8" />
-                      </pattern>
-                    </defs>
-                    <rect width="100%" height="100%" fill={`url(#grid-${idx})`} />
-                  </svg>
-
-                  <div className="p-8 md:p-10 flex flex-col justify-between flex-grow relative z-10">
-                    <div>
-                      {/* Category + Meta details */}
-                      <div className="flex items-center justify-between gap-4 mb-6">
-                        <span className="font-heading text-[9px] font-extrabold tracking-widest text-coral uppercase bg-coral-light/10 border border-coral/10 px-2.5 py-0.5 rounded-full">
-                          {post.category || 'Блог'}
-                        </span>
-                        <span className="text-[10px] text-pencil font-medium">
-                          {formatRussianDate(post.date || '')} • {post.readTime || '5 мин'}
-                        </span>
-                      </div>
-
-                      {/* Title */}
-                      <h3 className="font-heading text-xl md:text-2xl font-bold text-ink-dark leading-tight group-hover:text-coral transition-colors duration-300 mb-4">
-                        {post.title}
-                      </h3>
-
-                      {/* Excerpt */}
-                      <p className="font-body text-pencil text-sm leading-relaxed mb-6">
-                        {post.excerpt}
-                      </p>
-                    </div>
-
-                    {/* Footer Row */}
-                    <div className="border-t border-line-blue/60 pt-5 flex items-center justify-between gap-4 mt-auto">
-                      <span className="text-xs text-pencil font-semibold">
-                        {post.author || 'traffic63 Team'}
-                      </span>
-                      <div className="inline-flex items-center gap-1.5 text-ink-blue font-bold text-xs uppercase tracking-widest group-hover:text-coral transition-colors duration-300">
-                        Читать
-                        <svg width="12" height="12" viewBox="0 0 16 16" fill="none" className="shrink-0 transition-transform duration-300 group-hover:translate-x-0.5">
-                          <path
-                            d="M3 8h10M9 4l4 4-4 4"
-                            stroke="currentColor"
-                            strokeWidth="2.5"
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                          />
-                        </svg>
-                      </div>
-                    </div>
+                <div>
+                  <div className="flex items-center justify-between gap-4 mb-5">
+                    <span className="font-heading text-[11px] font-bold text-ink-blue bg-ink-blue/10 px-2.5 py-0.5 rounded-full">
+                      {post.category || "Блог"}
+                    </span>
+                    <span className="text-xs text-pencil font-medium">
+                      {formatRussianDate(post.date || "")} • {post.readTime || "5 мин"}
+                    </span>
                   </div>
-                </Link>
-              </div>
+
+                  <h3 className="font-heading text-xl md:text-2xl font-extrabold text-ink-dark leading-snug group-hover:text-coral transition-colors duration-200 mb-3">
+                    {post.title}
+                  </h3>
+
+                  <p className="font-body text-pencil text-sm leading-relaxed mb-6">
+                    {post.excerpt}
+                  </p>
+                </div>
+
+                <div className="border-t border-line-blue/60 pt-4 flex items-center justify-between gap-4 mt-auto">
+                  <span className="text-xs text-pencil font-semibold">
+                    {post.author || "Команда traffic63"}
+                  </span>
+                  <div className="inline-flex items-center gap-1.5 text-ink-blue font-bold text-xs group-hover:text-coral transition-colors">
+                    <span>Читать</span>
+                    <svg
+                      width="13"
+                      height="13"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2.4"
+                      className="shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 12h14M13 6l6 6-6 6" />
+                    </svg>
+                  </div>
+                </div>
+              </Link>
             ))}
           </div>
-
         </div>
-
-        {/* CTA */}
-        <CTASection />
       </main>
 
+      <CTASection />
       <Footer />
     </div>
   );

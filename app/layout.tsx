@@ -1,42 +1,40 @@
-import type { Metadata, Viewport } from "next";
-import { Nunito_Sans, Caveat, Geist } from "next/font/google";
+import type { Metadata } from "next";
+import { Nunito, Geist, Lora } from "next/font/google";
+import { jsonLdOrganization, jsonLdLocalBusiness, jsonLdWebSite } from "@/lib/jsonld";
+import { CookieBanner } from "@/components/layout/CookieBanner";
+import Script from "next/script";
 import "./globals.css";
-import { CookieBanner } from "@/components/CookieBanner";
-import { jsonLdOrganization, jsonLdLocalBusiness, jsonLdWebSite } from "@/app/seo/jsonld";
 
-const caveat = Caveat({
+// Variable fonts: one file per subset. Lora is only used for the italic accents.
+const nunito = Nunito({
   subsets: ["latin", "cyrillic"],
-  weight: ["700"],
-  variable: "--font-handwritten",
-  display: "swap",
-});
-
-const nunito = Nunito_Sans({
-  subsets: ["latin", "cyrillic"],
-  weight: ["400", "500", "600", "700", "800", "900"],
   variable: "--font-nunito",
   display: "swap",
 });
 
 const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist-mono",
+  subsets: ["latin", "cyrillic"],
+  variable: "--font-geist",
   display: "swap",
 });
 
-export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fafaf8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0f17" },
-  ],
-};
+const lora = Lora({
+  subsets: ["latin", "cyrillic"],
+  style: ["italic"],
+  variable: "--font-lora",
+  display: "swap",
+});
 
+/**
+ * Default metadata used as a baseline for all routes.
+ * Individual pages can override by exporting their own `generateMetadata`.
+ */
 const defaultMetadata: Metadata = {
-  title: "traffic63 — Performance-агентство в Самаре | Интернет-маркетинг, SEO и Реклама",
+  title: "traffic63 — сайт, Яндекс Карты, 2ГИС и соцсеть для бизнеса под ключ | Самара",
   description:
-    "Агентство интернет-маркетинга traffic63 в Самаре. Разработка сайтов, контекстная реклама, SEO-продвижение, таргетированная реклама и внедрение AI-ботов с гарантией результата. 🚀 Бесплатный аудит!",
+    "Сайт, карточки в Яндекс Картах и 2ГИС, сообщество ВКонтакте и реклама для бизнеса — под ключ. Три тарифа, запуск от 30 000 ₽, ведение от 15 000 ₽ в месяц. Самара и вся Россия.",
   keywords:
-    "performance-агентство Самара, интернет-маркетинг Самара, продвижение сайтов Самара, seo оптимизация Самара, контекстная реклама Самара, таргетированная реклама Самара, внедрение ai-ботов, веб-студия Самара, разработка сайтов Самара, traffic63",
+    "сайт для малого бизнеса самара, оформление яндекс карт и 2гис, ведение группы вконтакте, продвижение малого бизнеса в интернете, traffic63",
 };
 
 export default function RootLayout({
@@ -47,57 +45,66 @@ export default function RootLayout({
   return (
     <html
       lang="ru"
-      className={`${caveat.variable} ${nunito.variable} ${geist.variable}`}
+      className={`${nunito.variable} ${geist.variable} ${lora.variable}`}
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
     >
       <head>
-        {/* Favicon links for all devices & browsers */}
-        <link rel="canonical" href="https://traffic63.ru" />
-        <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
-        <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
-        <link rel="icon" href="/favicon-32x32.png?v=2" type="image/png" sizes="32x32" />
-        <link rel="icon" href="/favicon-16x16.png?v=2" type="image/png" sizes="16x16" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
-
-        {/* Theme initialization script */}
         <script
-          id="theme-switcher"
-          suppressHydrationWarning
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('theme')||(window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');document.documentElement.setAttribute('data-theme',t);if(t==='dark'){document.documentElement.classList.add('dark');}else{document.documentElement.classList.remove('dark');}}catch(e){}})();`,
+            __html: `
+              (function() {
+                var theme = localStorage.getItem('theme');
+                if (!theme) {
+                  theme = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+                }
+                document.documentElement.setAttribute('data-theme', theme);
+                if (theme === 'dark') {
+                  document.documentElement.classList.add('dark');
+                } else {
+                  document.documentElement.classList.remove('dark');
+                }
+              })()
+            `
           }}
         />
-
         {/* JSON‑LD Schemas for rich search results */}
         <script
-          id="jsonld-org"
           type="application/ld+json"
-          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(jsonLdOrganization),
           }}
         />
         <script
-          id="jsonld-local"
           type="application/ld+json"
-          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(jsonLdLocalBusiness),
           }}
         />
         <script
-          id="jsonld-website"
           type="application/ld+json"
-          suppressHydrationWarning
           dangerouslySetInnerHTML={{
             __html: JSON.stringify(jsonLdWebSite),
           }}
         />
+        {/* Favicon links for all devices & browsers */}
+        <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+        <link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml" />
+        <link rel="icon" href="/favicon-32x32.png?v=2" type="image/png" sizes="32x32" />
+        <link rel="icon" href="/favicon-16x16.png?v=2" type="image/png" sizes="16x16" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
       </head>
       <body suppressHydrationWarning>
         {children}
-        <div className="bottom-blur-overlay" aria-hidden="true" />
         <CookieBanner />
+        {/* Traffic63 Chatbot Embed (Active when NEXT_PUBLIC_CHATBOT_URL is configured) */}
+        {process.env.NEXT_PUBLIC_CHATBOT_URL && (
+          <Script
+            src={process.env.NEXT_PUBLIC_CHATBOT_URL}
+            data-bot-id="e8c0b20c-d986-4f4e-8a52-7cd2b0e4347c"
+            strategy="lazyOnload"
+          />
+        )}
       </body>
     </html>
   );
@@ -111,24 +118,33 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     ...defaultMetadata,
     metadataBase: new URL("https://traffic63.ru"),
-    alternates: {
-      canonical: "/",
-    },
+    // No canonical here on purpose: a root canonical is inherited by every
+    // route and tells search engines each page is a copy of the home page.
+    // Each page sets its own `alternates.canonical`.
     openGraph: {
       title: defaultMetadata.title as string,
       description: defaultMetadata.description as string,
-      url: "https://traffic63.ru",
       siteName: "traffic63",
       images: [
         {
           url: "/favicon.svg",
           width: 240,
           height: 240,
-          alt: "traffic63 – performance-агентство в Самаре",
+          alt: "traffic63 — сайт, карты и соцсеть для бизнеса под ключ",
         },
       ],
       locale: "ru_RU",
       type: "website",
+    },
+    robots: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-image-preview": "large",
+      },
     },
     twitter: {
       card: "summary_large_image",
@@ -136,19 +152,15 @@ export async function generateMetadata(): Promise<Metadata> {
       description: defaultMetadata.description as string,
       images: ["/favicon.svg"],
     },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-      },
-    },
     verification: {
-      yandex: "b130e46b9a895cce",
+      google: "google-site-verification-placeholder",
+      yandex: "yandex-verification-placeholder",
+    },
+    other: {
+      "geo.region": "RU-SAM",
+      "geo.placename": "Самара",
+      "geo.position": "53.21245;50.14441",
+      "ICBM": "53.21245, 50.14441",
     },
   };
 }

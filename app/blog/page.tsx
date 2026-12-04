@@ -1,6 +1,6 @@
 import { client } from "@/sanity/client";
 import { BlogClient } from "./BlogClient";
-import { getBlogJsonLd } from "@/app/seo/jsonld";
+import { getBlogJsonLd } from "@/lib/jsonld";
 
 export const metadata = {
   title: "Блог — traffic63",
@@ -37,7 +37,6 @@ export default async function BlogPage() {
     <>
       <script
         type="application/ld+json"
-        suppressHydrationWarning
         dangerouslySetInnerHTML={{ __html: JSON.stringify(getBlogJsonLd()) }}
       />
       <BlogClient posts={posts} />
