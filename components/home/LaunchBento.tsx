@@ -129,10 +129,10 @@ export const LaunchBento = () => {
             />
             <div className="bento__social">
               <Image
-                src="/images/cases/vk-tomatis-group.webp"
+                src="/images/cases/vk-tomatis-community.webp"
                 alt="Пример: сообщество ВКонтакте «Томатис Самара», оформленное traffic63"
-                width={1440}
-                height={660}
+                width={1280}
+                height={844}
                 sizes="(max-width: 56rem) 90vw, 420px"
               />
               <span className="bento__bubble bento__bubble--1" aria-hidden="true">+1 подписчик</span>
