@@ -1,62 +1,47 @@
-import { NextResponse } from "next/server";
-import { client } from "@/sanity/client";
 import { SERVICES } from "@/lib/services";
 import { NICHES } from "@/lib/niches";
+import { getAllPosts } from "@/lib/blog";
 
-export const revalidate = 3600; // Кэшируем sitemap на 1 час
+// Рендерится один раз при `next build` в out/sitemap.xml.
+export const dynamic = "force-static";
 
-export async function GET() {
+export function GET() {
   const baseUrl = "https://traffic63.ru";
-  const now = new Date().toISOString();
+  const today = new Date().toISOString().slice(0, 10);
 
-  // Статические страницы
+  // Все адреса — со слэшем на конце: так их отдаёт бакет (trailingSlash: true).
   const staticUrls = [
     { path: "/", priority: "1.0", changefreq: "weekly" },
-    { path: "/services", priority: "0.9", changefreq: "monthly" },
-    ...SERVICES.map((s) => ({ path: `/services/${s.slug}`, priority: "0.9", changefreq: "monthly" })),
-    ...NICHES.map((n) => ({ path: `/for/${n.slug}`, priority: "0.8", changefreq: "monthly" })),
-    { path: "/prices", priority: "0.8", changefreq: "monthly" },
-    { path: "/works", priority: "0.7", changefreq: "monthly" },
-    { path: "/about", priority: "0.6", changefreq: "monthly" },
-    { path: "/contacts", priority: "0.7", changefreq: "monthly" },
-    { path: "/blog", priority: "0.7", changefreq: "weekly" },
-    { path: "/rkn", priority: "0.4", changefreq: "monthly" },
-    { path: "/privacy", priority: "0.2", changefreq: "yearly" },
-    { path: "/terms", priority: "0.2", changefreq: "yearly" },
-  ];
+    { path: "/services/", priority: "0.9", changefreq: "monthly" },
+    ...SERVICES.map((s) => ({ path: `/services/${s.slug}/`, priority: "0.9", changefreq: "monthly" })),
+    ...NICHES.map((n) => ({ path: `/for/${n.slug}/`, priority: "0.8", changefreq: "monthly" })),
+    { path: "/prices/", priority: "0.8", changefreq: "monthly" },
+    { path: "/works/", priority: "0.7", changefreq: "monthly" },
+    { path: "/about/", priority: "0.6", changefreq: "monthly" },
+    { path: "/contacts/", priority: "0.7", changefreq: "monthly" },
+    { path: "/blog/", priority: "0.7", changefreq: "weekly" },
+    { path: "/rkn/", priority: "0.4", changefreq: "monthly" },
+    { path: "/privacy/", priority: "0.2", changefreq: "yearly" },
+    { path: "/terms/", priority: "0.2", changefreq: "yearly" },
+  ].map((u) => ({ ...u, lastmod: today }));
 
-  // Динамически загружаем статьи блога из Sanity
-  let blogUrls: Array<{ path: string; lastmod: string; priority: string; changefreq: string }> = [];
-  try {
-    const posts = await client.fetch(
-      `*[_type == "post" && defined(slug.current)]{ "slug": slug.current, _updatedAt }`
-    );
-    blogUrls = posts.map((post: { slug: string; _updatedAt: string }) => ({
-      path: `/blog/${post.slug}`,
-      lastmod: post._updatedAt ? new Date(post._updatedAt).toISOString() : now,
-      priority: "0.7",
-      changefreq: "weekly",
-    }));
-  } catch (error) {
-    console.error("Failed to fetch blog posts for sitemap:", error);
-  }
+  const blogUrls = getAllPosts().map((post) => ({
+    path: `/blog/${post.slug}/`,
+    lastmod: post.date,
+    priority: "0.7",
+    changefreq: "monthly",
+  }));
 
-  const allUrls = [
-    ...staticUrls.map(u => ({ ...u, lastmod: now })),
-    ...blogUrls
-  ];
-
-  const urlEntries = allUrls
-    .map(({ path, lastmod, changefreq, priority }) => {
-      const loc = `${baseUrl}${path.startsWith("/") ? "" : "/"}${path}`;
-      return `
+  const urlEntries = [...staticUrls, ...blogUrls]
+    .map(
+      ({ path, lastmod, changefreq, priority }) => `
   <url>
-    <loc>${loc}</loc>
+    <loc>${baseUrl}${path}</loc>
     <lastmod>${lastmod}</lastmod>
     <changefreq>${changefreq}</changefreq>
     <priority>${priority}</priority>
-  </url>`;
-    })
+  </url>`,
+    )
     .join("");
 
   const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
@@ -64,10 +49,7 @@ export async function GET() {
 ${urlEntries}
 </urlset>`;
 
-  return new NextResponse(sitemap, {
-    status: 200,
-    headers: {
-      "Content-Type": "application/xml",
-    },
+  return new Response(sitemap, {
+    headers: { "Content-Type": "application/xml" },
   });
 }

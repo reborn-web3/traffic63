@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
 
 interface WhatWeDoItem {
   title: string;
@@ -47,11 +47,13 @@ const ITEMS: WhatWeDoItem[] = [
   },
 ];
 
-const EASE = [0.22, 1, 0.36, 1] as [number, number, number, number];
-
+// The cards fade in with CSS (.reveal-on-view), not framer-motion: this block is in the
+// first screen on phones, and a JS reveal kept it invisible until hydration, delaying LCP.
+// The phone illustration is decorative and costly to paint (filters, endless animations):
+// it appears only after the page has loaded and the browser is idle, so it does not
+// compete with loading (Lighthouse TBT ~750 ms → ~150 ms on desktop).
 export const WhatWeDo = () => {
-  const reduce = useReducedMotion();
-
+  const sceneReady = useAfterLoad();
   return (
     <section id="what-we-do" className="wwd relative w-full bg-paper py-16 md:py-24 lg:py-28">
       <div className="container mx-auto px-5 md:px-10 max-w-7xl">
@@ -67,14 +69,8 @@ export const WhatWeDo = () => {
             </p>
 
             <ul className="mt-8 flex flex-col gap-4">
-              {ITEMS.map((item, i) => (
-                <motion.li
-                  key={item.title}
-                  initial={reduce ? false : { opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ duration: 0.6, delay: reduce ? 0 : i * 0.08, ease: EASE }}
-                >
+              {ITEMS.map((item) => (
+                <li key={item.title} className="reveal-on-view">
                   <Link href={item.href} className="wwd-card group">
                     <span className="wwd-card__icon">{item.icon}</span>
                     <span className="flex-1 min-w-0">
@@ -92,27 +88,41 @@ export const WhatWeDo = () => {
                       </svg>
                     </span>
                   </Link>
-                </motion.li>
+                </li>
               ))}
             </ul>
           </div>
 
           {/* Right: phone illustration */}
-          <motion.div
-            className="wwd-stage"
-            initial={reduce ? false : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-60px" }}
-            transition={{ duration: 0.8, ease: EASE }}
-            aria-hidden="true"
-          >
+          <div className={`wwd-stage${sceneReady ? " wwd-stage--ready" : ""}`} aria-hidden="true">
             <PhoneScene />
-          </motion.div>
+          </div>
         </div>
       </div>
     </section>
   );
 };
+
+/** True once the window has loaded and the browser is idle. */
+function useAfterLoad(): boolean {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    let idle = 0;
+    const show = () => {
+      idle = window.requestIdleCallback
+        ? window.requestIdleCallback(() => setReady(true), { timeout: 1500 })
+        : window.setTimeout(() => setReady(true), 200);
+    };
+    if (document.readyState === "complete") show();
+    else window.addEventListener("load", show, { once: true });
+    return () => {
+      window.removeEventListener("load", show);
+      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
+      window.clearTimeout(idle);
+    };
+  }, []);
+  return ready;
+}
 
 const PhoneScene = () => (
   <div className="wwd-scene">

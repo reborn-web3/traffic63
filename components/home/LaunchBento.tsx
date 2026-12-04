@@ -131,8 +131,8 @@ export const LaunchBento = () => {
               <Image
                 src="/images/cases/vk-tomatis-community.webp"
                 alt="Пример: сообщество ВКонтакте «Томатис Самара», оформленное traffic63"
-                width={1280}
-                height={844}
+                width={860}
+                height={567}
                 sizes="(max-width: 56rem) 90vw, 420px"
               />
               <span className="bento__bubble bento__bubble--1" aria-hidden="true">+1 подписчик</span>

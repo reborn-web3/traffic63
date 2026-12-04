@@ -1,94 +1,11 @@
-"use client";
-
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CTASection } from "@/components/sections/CTASection";
-import Image from "next/image";
 import Link from "next/link";
-import { urlFor } from "@/sanity/image";
-import { PortableText, PortableTextComponents } from "next-sanity";
+import type { Post } from "@/lib/blog";
 import { formatRussianDate } from "../BlogClient";
 
-interface BlogPost {
-  slug: { current: string };
-  title: string;
-  excerpt?: string;
-  date?: string;
-  readTime?: string;
-  category?: string;
-  author?: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  image?: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  content?: any[];
-}
-
-const portableTextComponents: PortableTextComponents = {
-  block: {
-    normal: ({ children }) => (
-      <p className="font-body text-base sm:text-lg text-pencil leading-relaxed mb-6">
-        {children}
-      </p>
-    ),
-    h2: ({ children }) => (
-      <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-ink-dark mt-10 mb-4 leading-snug">
-        {children}
-      </h2>
-    ),
-    h3: ({ children }) => (
-      <h3 className="font-heading text-xl sm:text-2xl font-bold text-ink-dark mt-8 mb-3">
-        {children}
-      </h3>
-    ),
-    blockquote: ({ children }) => (
-      <blockquote className="my-8 p-6 md:p-7 bg-paper-dark border-l-4 border-ink-blue rounded-r-2xl font-body italic text-base sm:text-lg text-ink-dark">
-        {children}
-      </blockquote>
-    ),
-  },
-  list: {
-    bullet: ({ children }) => (
-      <ul className="flex flex-col gap-3 my-6 pl-1">{children}</ul>
-    ),
-    number: ({ children }) => (
-      <ol className="flex flex-col gap-3 my-6 pl-6 list-decimal">{children}</ol>
-    ),
-  },
-  listItem: {
-    bullet: ({ children }) => (
-      <li className="flex items-start gap-3 text-base text-ink-dark font-medium">
-        <span
-          className="w-1.5 h-1.5 rounded-full bg-coral shrink-0 mt-2.5"
-          aria-hidden="true"
-        />
-        <span className="leading-relaxed">{children}</span>
-      </li>
-    ),
-    number: ({ children }) => (
-      <li className="text-base text-ink-dark font-medium leading-relaxed">
-        {children}
-      </li>
-    ),
-  },
-  types: {
-    image: ({ value }) => {
-      if (!value) return null;
-      return (
-        <div className="my-8 relative w-full aspect-[16/9] rounded-2xl overflow-hidden border border-line-blue/60 bg-paper-dark">
-          <Image
-            src={urlFor(value).width(1200).url()}
-            alt={value.alt || ""}
-            fill
-            sizes="100vw"
-            className="object-cover"
-          />
-        </div>
-      );
-    },
-  },
-};
-
-export function PostClient({ post }: { post: BlogPost }) {
+export function PostClient({ post }: { post: Post }) {
   return (
     <div className="relative min-h-screen bg-paper overflow-x-clip font-body">
       <Header />
@@ -129,7 +46,7 @@ export function PostClient({ post }: { post: BlogPost }) {
                     <time dateTime={post.date}>{formatRussianDate(post.date)}</time>
                   ) : null}
                   {post.date ? " • " : ""}
-                  {post.readTime || "5 мин"} чтения
+                  {post.readingTime} мин чтения
                 </span>
               </div>
 
@@ -153,28 +70,28 @@ export function PostClient({ post }: { post: BlogPost }) {
             </div>
 
             {/* ── Featured Image ── */}
-            {post.image && (
+            {post.cover && (
               <div className="relative w-full aspect-[16/9] bg-paper-dark border border-line-blue/70 rounded-[28px] overflow-hidden flex items-center justify-center mb-10 p-6 sm:p-10">
                 <div className="relative w-full h-full">
-                  <Image
-                    src={urlFor(post.image).width(1200).url()}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={post.cover}
                     alt={post.title}
-                    fill
-                    sizes="(max-width: 992px) 100vw, 80vw"
-                    className="object-contain dark-theme-image"
-                    priority
+                    width={1200}
+                    height={675}
+                    fetchPriority="high"
+                    className="absolute inset-0 w-full h-full object-contain dark-theme-image"
                   />
                 </div>
               </div>
             )}
 
             {/* ── Article Content ── */}
-            <div className="prose max-w-none mb-12">
-              <PortableText
-                value={post.content || []}
-                components={portableTextComponents}
-              />
-            </div>
+            {/* HTML собран при сборке из content/blog/<slug>.md (lib/blog.ts: без сырого HTML, ссылки проверены) */}
+            <div
+              className="article-body max-w-none mb-12"
+              dangerouslySetInnerHTML={{ __html: post.html }}
+            />
           </article>
 
           <div className="border-t border-line-blue/70 pt-6">

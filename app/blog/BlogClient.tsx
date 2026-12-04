@@ -1,23 +1,10 @@
-"use client";
-
 import { Header } from "@/components/layout/Header";
 import { Footer } from "@/components/layout/Footer";
 import { CTASection } from "@/components/sections/CTASection";
-import Image from "next/image";
 import Link from "next/link";
-import { urlFor } from "@/sanity/image";
+import type { PostMeta } from "@/lib/blog";
 
-interface BlogPost {
-  slug: { current: string };
-  title: string;
-  excerpt?: string;
-  date?: string;
-  readTime?: string;
-  category?: string;
-  author?: string;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  image?: any;
-}
+type BlogPost = PostMeta;
 
 export function formatRussianDate(dateStr: string): string {
   if (!dateStr) return "";
@@ -61,7 +48,7 @@ export function BlogClient({ posts }: { posts: BlogPost[] }) {
           {featuredPost && (
             <div className="mb-12 md:mb-16">
               <Link
-                href={`/blog/${featuredPost.slug.current}`}
+                href={`/blog/${featuredPost.slug}`}
                 className="group flex flex-col lg:flex-row bg-paper-dark/60 dark:bg-paper-dark border border-line-blue rounded-[28px] overflow-hidden hover:shadow-md hover:border-pencil/40 transition-all duration-200"
               >
                 <div className="p-7 md:p-10 lg:w-3/5 flex flex-col justify-between text-left">
@@ -72,7 +59,7 @@ export function BlogClient({ posts }: { posts: BlogPost[] }) {
                       </span>
                       <span className="text-xs text-pencil font-medium">
                         {formatRussianDate(featuredPost.date || "")} •{" "}
-                        {featuredPost.readTime || "5 мин"} чтения
+                        {featuredPost.readingTime} мин чтения
                       </span>
                     </div>
 
@@ -109,14 +96,15 @@ export function BlogClient({ posts }: { posts: BlogPost[] }) {
 
                 <div className="lg:w-2/5 min-h-[240px] bg-paper-dark border-t lg:border-t-0 lg:border-l border-line-blue/70 flex items-center justify-center p-8 overflow-hidden">
                   <div className="relative w-44 h-44 sm:w-52 sm:h-52 transition-transform duration-300 group-hover:scale-105">
-                    {featuredPost.image ? (
-                      <Image
-                        src={urlFor(featuredPost.image).width(400).url()}
+                    {featuredPost.cover ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={featuredPost.cover}
                         alt={featuredPost.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 40vw"
-                        className="object-contain dark-theme-image"
-                        priority
+                        width={416}
+                        height={416}
+                        decoding="async"
+                        className="absolute inset-0 w-full h-full object-contain dark-theme-image"
                       />
                     ) : (
                       <div className="w-full h-full bg-line-blue/20 rounded-2xl" />
@@ -131,8 +119,8 @@ export function BlogClient({ posts }: { posts: BlogPost[] }) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8">
             {regularPosts.map((post) => (
               <Link
-                key={post.slug.current}
-                href={`/blog/${post.slug.current}`}
+                key={post.slug}
+                href={`/blog/${post.slug}`}
                 className="group w-full bg-paper-dark/50 dark:bg-paper-dark border border-line-blue rounded-[26px] p-7 md:p-8 flex flex-col justify-between text-left hover:shadow-md hover:border-pencil/40 transition-all duration-200"
               >
                 <div>
@@ -141,7 +129,7 @@ export function BlogClient({ posts }: { posts: BlogPost[] }) {
                       {post.category || "Блог"}
                     </span>
                     <span className="text-xs text-pencil font-medium">
-                      {formatRussianDate(post.date || "")} • {post.readTime || "5 мин"}
+                      {formatRussianDate(post.date || "")} • {post.readingTime} мин
                     </span>
                   </div>
 

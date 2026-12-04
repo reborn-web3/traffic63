@@ -14,7 +14,7 @@ export const metadata: Metadata = {
   description: `Сайт, карточки в Яндекс Картах и 2ГИС, сообщество ВКонтакте и реклама в Яндекс Директе и VK — в одних руках. Три тарифа, от ${formatRub(PRICES.launch)} за запуск и ${formatRub(PRICES.monthly)} в месяц.`,
   keywords:
     "услуги для малого бизнеса самара, сайт и яндекс карты под ключ, настройка яндекс директ самара, продвижение малого бизнеса в интернете, traffic63",
-  alternates: { canonical: "/services" },
+  alternates: { canonical: "/services/" },
 };
 
 /** Hub: what the tariffs are made of, the tariffs, then who it's for. */

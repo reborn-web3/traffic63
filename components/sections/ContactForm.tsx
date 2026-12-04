@@ -2,6 +2,7 @@
 
 import React, { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { PREFILL_EVENT } from "@/lib/prefill";
+import { submitLead, type LeadInput, type LeadResult } from "@/lib/lead";
 
 interface ContactFormProps {
   defaultMessage?: string;
@@ -20,6 +21,28 @@ const isValidContact = (raw: string): boolean => {
   return false;
 };
 
+/** RU phone in a form the lead function normalizes (+7XXXXXXXXXX). */
+const isRuPhone = (val: string): boolean => {
+  if (!/^[\d\s()+\-.]*$/.test(val)) return false;
+  const digits = val.replace(/\D/g, "");
+  return digits.length === 10 || (digits.length === 11 && (digits[0] === "7" || digits[0] === "8"));
+};
+
+/** Splits the single «phone or Telegram» field into the lead contract fields. */
+const contactFields = (raw: string): Pick<LeadInput, "phone" | "email" | "contact"> => {
+  const val = raw.trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)) return { email: val };
+  if (isRuPhone(val)) return { phone: val };
+  return { contact: val };
+};
+
+const SUBMIT_ERRORS: Partial<Record<Extract<LeadResult, { ok: false }>["error"], string>> = {
+  validation: "Проверьте телефон или контакт — похоже, в нём опечатка.",
+  rate_limit: "Слишком много попыток. Подождите минуту и отправьте ещё раз.",
+};
+const FALLBACK_ERROR =
+  "Не получилось отправить заявку. Позвоните нам: +7 919 803-72-32 или напишите в Telegram @manager_traffic63.";
+
 export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProps) => {
   const uid = useId();
   const nameId = `${uid}-name`;
@@ -29,6 +52,11 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
   const messageId = `${uid}-message`;
 
   const nameRef = useRef<HTMLInputElement>(null);
+  /** When the form was rendered: the lead function drops submissions faster than 3 s (bots). */
+  const renderedAt = useRef(0);
+  useEffect(() => {
+    renderedAt.current = Date.now();
+  }, []);
   const contactRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
@@ -131,25 +159,18 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
     setSubmitError(null);
 
     try {
-      const response = await fetch("https://api.web3forms.com/submit", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          access_key: "31736206-741a-4808-a284-d19e067cdc6c",
-          name: name.trim(),
-          phone_or_telegram: contact.trim(),
-          message: message.trim() || "Заявка без комментария",
-          subject: "Новая заявка с сайта traffic63",
-          from_name: "traffic63.ru",
-        }),
+      const result = await submitLead({
+        form: "contact",
+        name: name.trim(),
+        ...contactFields(contact),
+        message: message.trim(),
+        // Visitor agrees by pressing the button (the note under the form links the policy).
+        consent: true,
+        website: "",
+        ts: renderedAt.current || Date.now(),
       });
 
-      const data = await response.json();
-
-      if (data.success) {
+      if (result.ok) {
         setName("");
         setContact("");
         setMessage("");
@@ -163,13 +184,11 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
           setIsSuccess(false);
         }, 7000);
       } else {
-        setSubmitError(
-          data.message || "Не получилось отправить заявку. Попробуйте ещё раз или напишите в Telegram."
-        );
+        setSubmitError(SUBMIT_ERRORS[result.error] ?? FALLBACK_ERROR);
       }
     } catch (error) {
-      console.error("Web3Forms submit error:", error);
-      setSubmitError("Не удалось отправить форму. Проверьте интернет или напишите нам в Telegram.");
+      console.error("lead submit error:", error);
+      setSubmitError(FALLBACK_ERROR);
     } finally {
       setIsSubmitting(false);
     }

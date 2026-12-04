@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Nunito, Geist, Lora } from "next/font/google";
 import { jsonLdOrganization, jsonLdLocalBusiness, jsonLdWebSite } from "@/lib/jsonld";
 import { CookieBanner } from "@/components/layout/CookieBanner";
+import UtmCapture from "@/components/layout/UtmCapture";
+import { contentSecurityPolicy } from "@/lib/csp";
 import Script from "next/script";
 import "./globals.css";
 
@@ -12,10 +14,14 @@ const nunito = Nunito({
   display: "swap",
 });
 
+// Only the body font is preloaded: on a slow phone network every preloaded font
+// competes with the critical CSS. Headings and accents swap in when they arrive
+// (next/font's fallback metrics keep the layout from shifting).
 const geist = Geist({
   subsets: ["latin", "cyrillic"],
   variable: "--font-geist",
   display: "swap",
+  preload: false,
 });
 
 const lora = Lora({
@@ -23,6 +29,7 @@ const lora = Lora({
   style: ["italic"],
   variable: "--font-lora",
   display: "swap",
+  preload: false,
 });
 
 /**
@@ -50,6 +57,7 @@ export default function RootLayout({
       suppressHydrationWarning
     >
       <head>
+        <meta httpEquiv="Content-Security-Policy" content={contentSecurityPolicy()} />
         <script
           dangerouslySetInnerHTML={{
             __html: `
@@ -97,6 +105,7 @@ export default function RootLayout({
       <body suppressHydrationWarning>
         {children}
         <CookieBanner />
+        <UtmCapture />
         {/* Traffic63 Chatbot Embed (Active when NEXT_PUBLIC_CHATBOT_URL is configured) */}
         {process.env.NEXT_PUBLIC_CHATBOT_URL && (
           <Script
@@ -151,10 +160,6 @@ export async function generateMetadata(): Promise<Metadata> {
       title: defaultMetadata.title as string,
       description: defaultMetadata.description as string,
       images: ["/favicon.svg"],
-    },
-    verification: {
-      google: "google-site-verification-placeholder",
-      yandex: "yandex-verification-placeholder",
     },
     other: {
       "geo.region": "RU-SAM",

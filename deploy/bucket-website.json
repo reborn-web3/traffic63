@@ -1,0 +1,18 @@
+{
+  "index": "index.html",
+  "error": "404.html",
+  "routingRules": [
+    {
+      "condition": { "httpErrorCodeReturnedEquals": "404", "keyPrefixEquals": "services/chatbots" },
+      "redirect": { "protocol": "PROTOCOL_HTTPS", "hostname": "traffic63.ru", "replaceKeyWith": "services/", "httpRedirectCode": "301" }
+    },
+    {
+      "condition": { "httpErrorCodeReturnedEquals": "404", "keyPrefixEquals": "for" },
+      "redirect": { "protocol": "PROTOCOL_HTTPS", "hostname": "traffic63.ru", "replaceKeyWith": "services/", "httpRedirectCode": "302" }
+    },
+    {
+      "condition": { "httpErrorCodeReturnedEquals": "404", "keyPrefixEquals": "admin" },
+      "redirect": { "protocol": "PROTOCOL_HTTPS", "hostname": "traffic63.ru", "replaceKeyWith": "", "httpRedirectCode": "301" }
+    }
+  ]
+}

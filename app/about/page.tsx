@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   title: "О нас — traffic63, агентство для малого бизнеса в Самаре",
   description:
     "traffic63 — небольшое агентство из Самары. Запускаем и ведём сайт, карточки на картах и соцсеть для малого бизнеса по фиксированной цене.",
-  alternates: { canonical: "/about" },
+  alternates: { canonical: "/about/" },
 };
 
 const PRINCIPLES = [

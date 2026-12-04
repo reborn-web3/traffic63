@@ -1,19 +1,13 @@
-import { client } from "@/sanity/client";
 import { PostClient } from "./PostClient";
 import { notFound } from "next/navigation";
 import { getArticleJsonLd } from "@/lib/jsonld";
-import { urlFor } from "@/sanity/image";
+import { getAllPosts, getPost } from "@/lib/blog";
 
-export const revalidate = 60;
+// Статьи — content/blog/<slug>.md, собираются при `next build`. Новых slug после сборки нет.
+export const dynamicParams = false;
 
-export async function generateStaticParams() {
-  const posts = await client.fetch(
-    `*[_type == "post" && defined(slug.current)]{ "slug": slug.current }`
-  );
-
-  return posts.map((post: { slug: string }) => ({
-    slug: post.slug,
-  }));
+export function generateStaticParams() {
+  return getAllPosts().map((post) => ({ slug: post.slug }));
 }
 
 export async function generateMetadata({
@@ -22,10 +16,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await client.fetch(
-    `*[_type == "post" && slug.current == $slug][0]{ title, excerpt, date, author, image }`,
-    { slug }
-  );
+  const post = await getPost(slug);
 
   if (!post) {
     return {
@@ -33,28 +24,30 @@ export async function generateMetadata({
     };
   }
 
-  const imageUrl = post.image ? urlFor(post.image).width(1200).height(630).url() : undefined;
+  const title = post.seoTitle ?? post.title;
 
   return {
-    title: `${post.title} — traffic63`,
+    title: `${title} — traffic63`,
     description: post.excerpt,
     alternates: {
-      canonical: `/blog/${slug}`,
+      canonical: `/blog/${slug}/`,
     },
     openGraph: {
-      title: post.title,
+      title,
       description: post.excerpt,
       type: "article",
-      url: `/blog/${slug}`,
+      url: `/blog/${slug}/`,
       publishedTime: post.date,
       authors: post.author ? [post.author] : ["traffic63 Team"],
-      images: imageUrl ? [{ url: imageUrl, width: 1200, height: 630, alt: post.title }] : [],
+      images: post.cover ? [{ url: post.cover, alt: post.title }] : [],
+      siteName: "traffic63",
+      locale: "ru_RU",
     },
     twitter: {
       card: "summary_large_image",
-      title: post.title,
+      title,
       description: post.excerpt,
-      images: imageUrl ? [imageUrl] : [],
+      images: post.cover ? [post.cover] : [],
     },
   };
 }
@@ -65,34 +58,19 @@ export default async function BlogPostPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const post = await client.fetch(
-    `*[_type == "post" && slug.current == $slug][0]{
-      slug,
-      title,
-      excerpt,
-      date,
-      readTime,
-      category,
-      author,
-      image,
-      content
-    }`,
-    { slug }
-  );
+  const post = await getPost(slug);
 
   if (!post) {
     notFound();
   }
 
-  const imageUrl = post.image ? urlFor(post.image).width(1200).height(630).url() : undefined;
-  
   const jsonLd = getArticleJsonLd({
     title: post.title,
     excerpt: post.excerpt,
     date: post.date,
     author: post.author,
-    imageUrl: imageUrl,
-    url: `https://traffic63.ru/blog/${slug}`,
+    imageUrl: post.cover ? `https://traffic63.ru${post.cover}` : undefined,
+    url: `https://traffic63.ru/blog/${slug}/`,
   });
 
   return (

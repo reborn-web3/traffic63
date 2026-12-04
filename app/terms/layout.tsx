@@ -5,7 +5,7 @@ export const metadata: Metadata = {
   description:
     "Публичное предложение (оферта) о заключении договора об оказании услуг интернет-маркетинга, рекламы и создания сайтов с агентством traffic63.",
   alternates: {
-    canonical: "/terms",
+    canonical: "/terms/",
   },
 };
 

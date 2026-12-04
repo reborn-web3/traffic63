@@ -1,0 +1,23 @@
+# Обновления зависимостей (platform/SECURITY.md, «Зависимости»).
+# cooldown: новую версию предлагаем не раньше чем через 7 дней после выхода —
+# заражённые релизы обычно успевают поймать и отозвать за несколько дней.
+# Обновления безопасности (security updates) cooldown не задерживает.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 5
+    groups:
+      npm-minor-patch:
+        update-types: [minor, patch]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7

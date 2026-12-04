@@ -1,7 +1,6 @@
 "use client";
 
-import { useState } from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { useEffect, useState } from "react";
 import { HeroRibbon } from "./HeroRibbon";
 import { HeroRotator } from "./HeroRotator";
 import { HeroSnow } from "@/components/newyear/HeroSnow";
@@ -14,17 +13,20 @@ import { HeroSnow } from "@/components/newyear/HeroSnow";
  * and screen readers. HeroRibbon measures `.hero-band__headline` and
  * the tagline (`.hero-rotator`) to coil around them.
  */
-export const Hero = () => {
-  const shouldReduceMotion = useReducedMotion();
-  // The line starts changing only once the headline has faded in, so the
-  // first phrase is always seen, however long the page took to load.
-  const [shown, setShown] = useState(false);
+/** Pause before the line under the wordmark starts changing. */
+const FIRST_PHRASE_MS = 660;
 
-  const itemTransition = (delay: number) => ({
-    duration: 0.6,
-    delay: shouldReduceMotion ? 0 : delay,
-    ease: [0.22, 1, 0.36, 1] as [number, number, number, number],
-  });
+export const Hero = () => {
+  // The headline is server-rendered and visible from the first paint (it is
+  // the page's LCP element; see globals.css, "hero headline"). The line under
+  // it starts changing a moment later, so the first phrase is always seen.
+  // JS may hydrate late on slow phones, so the wait counts from navigation
+  // start, not from mount.
+  const [shown, setShown] = useState(false);
+  useEffect(() => {
+    const id = window.setTimeout(() => setShown(true), Math.max(0, FIRST_PHRASE_MS - performance.now()));
+    return () => window.clearTimeout(id);
+  }, []);
 
   return (
     <div className="hero-shell">
@@ -33,22 +35,16 @@ export const Hero = () => {
       <HeroRibbon />
       <div className="container mx-auto px-5 md:px-10">
         <div className="hero-band__inner">
-          <motion.h1
-            initial={shouldReduceMotion ? false : { opacity: 0, y: 16 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={itemTransition(0.06)}
-            onAnimationComplete={() => setShown(true)}
-            className="hero-band__headline hero-band__headline--brand"
-          >
+          <h1 className="hero-band__headline hero-band__headline--brand">
             <span className="hero-kicker">digital-агентство</span>
             <span className="hero-logo" aria-hidden="true">
               traffic<span className="hero-logo__num"><span className="hero-logo__six">6</span><span className="hero-logo__up">3</span></span>
             </span>
             <span className="visually-hidden"> traffic63 в Самаре — маркетинг, разработка и digital для бизнеса</span>
             <span className="hero-band__tagline hero-band__tagline--rotate" aria-hidden="true">
-              <HeroRotator run={shown || Boolean(shouldReduceMotion)} />
+              <HeroRotator run={shown} />
             </span>
-          </motion.h1>
+          </h1>
         </div>
       </div>
     </section>
