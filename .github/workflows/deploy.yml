@@ -9,7 +9,8 @@ name: Build & Deploy
 # Переменные окружения production:
 #   YC_BUCKET              traffic63.ru
 #   NEXT_PUBLIC_SITE_ID    traffic63 (ключ сайта в platform/sites.json)
-#   NEXT_PUBLIC_LEAD_URL   https://api.traffic63.ru/lead
+#   NEXT_PUBLIC_LEAD_URL   https://d5d5gifsl59h2bbi3hii.y3q8o1jq.apigw.yandexcloud.net/lead
+#                          (API Gateway traffic63-api → функция lead; позже — api.traffic63.ru)
 # Секреты окружения production:
 #   AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY — статический ключ сервисного аккаунта
 #   sa-deploy-traffic63 (права — только ACL на бакет traffic63.ru). Ротация раз в 90 дней:
@@ -108,3 +109,29 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: npm run deploy
+
+      # Проверка живого сайта после заливки: ключевые страницы отвечают 200, редирект работает,
+      # функция заявок принимает запросы с домена сайта (preflight — письмо НЕ отправляется).
+      - name: Smoke test live site
+        env:
+          SITE: https://${{ vars.YC_BUCKET }}
+        run: |
+          fail=0
+          check() { # check <путь> <ожидаемый код>
+            code=$(curl -s -o /dev/null -w "%{http_code}" --retry 3 --retry-all-errors "$SITE$1")
+            if [ "$code" = "$2" ]; then echo "| \`$1\` | $code | ✅ |"; else echo "| \`$1\` | $code (ждали $2) | ❌ |"; fail=1; fi
+          }
+          {
+            echo "## Сайт выложен: $SITE"
+            echo
+            echo "| Проверка | Ответ | |"
+            echo "|---|---|---|"
+            for p in / /services/ /blog/ /contacts/ /prices/ /sitemap.xml /robots.txt; do check "$p" 200; done
+            check /services/chatbots 301
+            lead=$(curl -s -o /dev/null -w "%{http_code}" -X OPTIONS "$NEXT_PUBLIC_LEAD_URL" \
+              -H "Origin: $SITE" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type")
+            case "$lead" in 2*) echo "| форма → \`lead\` (CORS) | $lead | ✅ |";; *) echo "| форма → \`lead\` (CORS) | $lead | ❌ |"; fail=1;; esac
+            echo
+            echo "Коммит \`${GITHUB_SHA::7}\`, запуск: ${{ github.event_name }}"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $fail
