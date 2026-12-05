@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const data = getNiche(slug);
   if (!data) return {};
-  const path = `/for/${slug}`;
+  const path = `/for/${slug}/`;
 
   return {
     title: data.meta.title,

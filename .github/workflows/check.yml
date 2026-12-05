@@ -1,0 +1,39 @@
+name: Check
+
+# Проверка pull request'ов (в том числе от Dependabot) до слияния в master:
+# линтер, типы, аудит зависимостей и полная сборка. Ничего не выкладывает,
+# секретов и доступа к облаку не получает — деплой только в deploy.yml после слияния.
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      # Публичные значения (попадают в HTML и так); нужны только чтобы сборка прошла.
+      NEXT_PUBLIC_SITE_ID: traffic63
+      NEXT_PUBLIC_LEAD_URL: https://d5d5gifsl59h2bbi3hii.y3q8o1jq.apigw.yandexcloud.net/lead
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci # .npmrc: ignore-scripts=true
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build

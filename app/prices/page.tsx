@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   description: `Три тарифа с фиксированной ценой: «Старт» — сайт, карты и соцсеть за ${formatRub(PRICES.launch)} + ${formatRub(PRICES.monthly)}/мес; «Про» — многостраничный сайт и реклама в Яндекс Директе и VK за ${formatRub(GROWTH_PRICES.launch)} + ${formatRub(GROWTH_PRICES.monthly)}/мес; интернет-магазин — от ${formatRub(CUSTOM_FROM)}.`,
   keywords:
     "сколько стоит сайт для малого бизнеса, цена ведения рекламы яндекс директ, стоимость ведения соцсетей, сайт под ключ цена самара, интернет-магазин под ключ цена, traffic63",
-  alternates: { canonical: "/prices" },
+  alternates: { canonical: "/prices/" },
 };
 
 const YEAR = [

@@ -63,7 +63,8 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
       "@type": "ListItem",
       position: i + 1,
       name: item.name,
-      item: `${SITE}${item.path}`,
+      // Pages are served with a trailing slash (static export, trailingSlash: true).
+      item: `${SITE}${item.path.endsWith("/") ? item.path : `${item.path}/`}`,
     })),
   };
 }
@@ -105,7 +106,7 @@ export function getBlogJsonLd() {
     name: "Блог traffic63 — как малому бизнесу быть заметным в интернете",
     description:
       "Практические советы о сайтах, карточках в Яндекс Картах и 2ГИС и соцсетях для малого бизнеса.",
-    url: "https://traffic63.ru/blog",
+    url: "https://traffic63.ru/blog/",
     publisher: {
       "@id": "https://traffic63.ru/#organization",
     },
@@ -123,7 +124,7 @@ export function getArticleJsonLd(post: {
   return {
     "@context": "https://schema.org",
     "@type": "BlogPosting",
-    "@id": `${post.url}/#article`,
+    "@id": `${post.url.replace(/\/$/, "")}/#article`,
     headline: post.title,
     description: post.excerpt,
     image: post.imageUrl || "https://traffic63.ru/favicon.svg",

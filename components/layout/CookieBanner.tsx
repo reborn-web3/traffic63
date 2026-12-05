@@ -50,7 +50,7 @@ export const CookieBanner = () => {
           <button
             type="button"
             onClick={() => close("accepted")}
-            className="flex-1 bg-ink-blue hover:bg-coral-dark text-white font-body text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer text-center"
+            className="flex-1 bg-ink-blue hover:bg-coral-dark text-white dark:text-slate-900 font-body text-xs font-bold py-2.5 rounded-xl transition-colors cursor-pointer text-center"
           >
             Принять
           </button>

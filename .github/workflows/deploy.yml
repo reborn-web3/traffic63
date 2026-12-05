@@ -1,64 +1,137 @@
 name: Build & Deploy
 
+# Сборка статики (next build → out/) и заливка в бакет Yandex Object Storage `traffic63.ru`.
+# Архитектура — ARCHITECTURE.md в корне traffic63; правила — platform/SECURITY.md («GitHub и CI/CD»).
+#
+# Окружение `production` (Settings → Environments): деплой разрешён только из master
+# (Deployment branches). Переменные и секреты ниже — в этом окружении, а не на уровне репо.
+#
+# Переменные окружения production:
+#   YC_BUCKET              traffic63.ru
+#   NEXT_PUBLIC_SITE_ID    traffic63 (ключ сайта в platform/sites.json)
+#   NEXT_PUBLIC_LEAD_URL   https://d5d5gifsl59h2bbi3hii.y3q8o1jq.apigw.yandexcloud.net/lead
+#                          (API Gateway traffic63-api → функция lead; позже — api.traffic63.ru)
+# Секреты окружения production:
+#   AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY — статический ключ сервисного аккаунта
+#   sa-deploy-traffic63 (права — только ACL на бакет traffic63.ru). Ротация раз в 90 дней:
+#   yc iam access-key create --service-account-name sa-deploy-traffic63
+#
+# План — Workload Identity Federation вместо статического ключа (см. templates/site-starter).
+
 on:
   push:
-    branches: [main, master]
+    branches: [master]
+    # Статьи блога — тоже .md, поэтому игнорируем только служебные .md, а не все **.md.
     paths-ignore:
-      - "**.md"
+      - README.md
+      - AGENTS.md
+      - CLAUDE.md
+      - DESIGN.md
+      - PRODUCT.md
   workflow_dispatch:
+  # Отложенная публикация: статья с будущей датой появится после ежедневной пересборки.
+  # Включить, когда понадобится (20:05 UTC = 00:05 по Самаре):
+  # schedule:
+  #   - cron: "5 20 * * *"
 
-env:
-  IMAGE: cr.yandex/${{ secrets.YC_REGISTRY_ID }}/tomatis-samara
+# По умолчанию — только чтение кода. Больше прав не выдаём.
+permissions:
+  contents: read
+
+# Деплои не должны идти параллельно: второй мог бы удалить файлы первого.
+concurrency:
+  group: deploy
+  cancel-in-progress: false
 
 jobs:
-  build-and-deploy:
-    name: Build, Push & Deploy
+  deploy:
     runs-on: ubuntu-latest
+    environment: production
+    env:
+      NEXT_PUBLIC_SITE_ID: ${{ vars.NEXT_PUBLIC_SITE_ID }}
+      NEXT_PUBLIC_LEAD_URL: ${{ vars.NEXT_PUBLIC_LEAD_URL }}
 
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      - name: Login to Yandex Container Registry
+      - name: Check settings
+        env:
+          BUCKET: ${{ vars.YC_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
         run: |
-          echo '${{ secrets.YC_SA_JSON_KEY }}' | docker login \
-            --username json_key \
-            --password-stdin \
-            cr.yandex
+          missing=0
+          for v in BUCKET NEXT_PUBLIC_SITE_ID NEXT_PUBLIC_LEAD_URL AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!v}" ]; then echo "::error::Не задано: $v"; missing=1; fi
+          done
+          exit $missing
 
-      - name: Build & Push
-        uses: docker/build-push-action@v5
+      # Actions закреплены по SHA коммита (тег можно перевесить). Обновляет Dependabot.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          context: .
-          push: true
-          provenance: false
-          tags: |
-            ${{ env.IMAGE }}:${{ github.sha }}
-            ${{ env.IMAGE }}:latest
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
+          fetch-depth: 0 # вся история — для gitleaks
+          persist-credentials: false
 
-      - name: Install yc CLI
+      # Поиск ключей и паролей в истории репо. Версия и sha256 бинарника закреплены.
+      - name: Scan for secrets (gitleaks)
+        env:
+          GITLEAKS_VERSION: 8.30.1
+          GITLEAKS_SHA256: 551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
         run: |
-          curl -sSL https://storage.yandexcloud.net/yandexcloud-yc/install.sh \
-            | bash -s -- -i /tmp/yc -n
-          echo "/tmp/yc/bin" >> $GITHUB_PATH
+          curl -sSfL -o /tmp/gitleaks.tar.gz \
+            "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks git --redact --no-banner --exit-code 1 .
 
-      - name: Deploy new revision
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci # .npmrc: ignore-scripts=true
+
+      - name: Audit dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Lint and types
         run: |
-          echo '${{ secrets.YC_SA_JSON_KEY }}' > /tmp/sa-key.json
-          yc config set service-account-key /tmp/sa-key.json
+          npm run lint
+          npm run typecheck
 
-          yc serverless container revision deploy \
-            --container-id ${{ secrets.YC_CONTAINER_ID }} \
-            --image ${{ env.IMAGE }}:${{ github.sha }} \
-            --cores 1 \
-            --memory 512MB \
-            --concurrency 16 \
-            --execution-timeout 30s \
-            --service-account-id ${{ secrets.YC_SA_ID }}
+      - name: Build
+        run: npm run build # next build + scripts/postbuild.mjs
 
-          rm /tmp/sa-key.json
+      # scripts/deploy.mjs: gzip для текстовых файлов (бакет сам не сжимает), кэш на год
+      # для _next/static, no-cache для HTML, заливка только изменившегося, удаление устаревшего.
+      - name: Upload to bucket
+        env:
+          BUCKET: ${{ vars.YC_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+        run: npm run deploy
+
+      # Проверка живого сайта после заливки: ключевые страницы отвечают 200, редирект работает,
+      # функция заявок принимает запросы с домена сайта (preflight — письмо НЕ отправляется).
+      - name: Smoke test live site
+        env:
+          SITE: https://${{ vars.YC_BUCKET }}
+        run: |
+          fail=0
+          check() { # check <путь> <ожидаемый код>
+            code=$(curl -s -o /dev/null -w "%{http_code}" --retry 3 --retry-all-errors "$SITE$1")
+            if [ "$code" = "$2" ]; then echo "| \`$1\` | $code | ✅ |"; else echo "| \`$1\` | $code (ждали $2) | ❌ |"; fail=1; fi
+          }
+          {
+            echo "## Сайт выложен: $SITE"
+            echo
+            echo "| Проверка | Ответ | |"
+            echo "|---|---|---|"
+            for p in / /services/ /blog/ /contacts/ /prices/ /sitemap.xml /robots.txt; do check "$p" 200; done
+            check /services/chatbots 301
+            lead=$(curl -s -o /dev/null -w "%{http_code}" -X OPTIONS "$NEXT_PUBLIC_LEAD_URL" \
+              -H "Origin: $SITE" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type")
+            case "$lead" in 2*) echo "| форма → \`lead\` (CORS) | $lead | ✅ |";; *) echo "| форма → \`lead\` (CORS) | $lead | ❌ |"; fail=1;; esac
+            echo
+            echo "Коммит \`${GITHUB_SHA::7}\`, запуск: ${{ github.event_name }}"
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          exit $fail

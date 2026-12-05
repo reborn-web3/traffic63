@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   title: "Наши работы: сайты и сообщества ВКонтакте | traffic63",
   description:
     "Реальные проекты traffic63: сайты для компаний и медицинских центров, оформление и ведение сообществ ВКонтакте.",
-  alternates: { canonical: "/works" },
+  alternates: { canonical: "/works/" },
 };
 
 /** Portfolio. Real projects only — new cases are added in lib/works.ts. */

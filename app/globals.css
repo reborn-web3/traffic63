@@ -686,6 +686,25 @@ body,
   to { opacity: 1; transform: translateY(0); }
 }
 
+/* The hero headline has no entrance animation on purpose: it is the page's LCP
+   element, and fading it in (opacity over gradient `background-clip: text`)
+   repainted the whole block every frame — ~700 ms of main-thread blocking in
+   Lighthouse. It is visible from the first paint; the ribbon still draws in. */
+
+/* Fade-in on load without JS, for blocks near the top of the page. Starts with
+   the first paint, so it does not delay LCP the way a JS reveal (opacity 0 until
+   hydration) did. Not scroll-driven on purpose: animation-timeline: view()
+   recalculates styles on every frame and added ~100 ms of main-thread work. */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-on-view { animation: reveal-up 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both; }
+  .reveal-on-view:nth-child(2) { animation-delay: 0.18s; }
+  .reveal-on-view:nth-child(3) { animation-delay: 0.26s; }
+}
+@keyframes reveal-up {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 /* ----- Hero ribbon (snake wrapping the band, coiled around the pill) ----- */
 .hero-shell {
   position: relative;
@@ -1575,6 +1594,13 @@ body,
   display: flex;
   justify-content: center;
 }
+/* Decorative scene: not painted (and its animations paused) until the page has
+   loaded — see useAfterLoad in WhatWeDo.tsx. The box keeps its size, so no layout shift. */
+.wwd-stage:not(.wwd-stage--ready) { visibility: hidden; }
+.wwd-stage:not(.wwd-stage--ready) * { animation-play-state: paused; }
+@media (prefers-reduced-motion: no-preference) {
+  .wwd-stage--ready { animation: reveal-up 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+}
 
 .wwd-scene {
   position: relative;
@@ -1880,7 +1906,7 @@ body,
 [data-theme="dark"] .wwd-place__status { color: #94a3b8; }
 [data-theme="dark"] .wwd-place__open { color: #4ade80; }
 [data-theme="dark"] .wwd-place__btn { background: #334155; color: #f8fafc; }
-[data-theme="dark"] .wwd-place__btn--primary { background: #3b82f6; }
+[data-theme="dark"] .wwd-place__btn--primary { background: #2563eb; }
 
 @media (prefers-reduced-motion: reduce) {
   .wwd-plane, .wwd-pin, .wwd-pin__shadow, .wwd-place, .wwd-tile { animation: none; }
@@ -2789,4 +2815,48 @@ a:hover > .link-icon {
 @media (max-width: 640px) {
   .site-footer__bar { flex-direction: column; justify-content: center; text-align: center; }
   .site-footer__docs { justify-content: center; }
+}
+
+/* ── Blog article body: HTML rendered at build time from content/blog/*.md ──
+   Mirrors the former Portable Text components (app/blog/[slug]/PostClient.tsx). */
+.article-body p {
+  @apply font-body text-base sm:text-lg text-pencil leading-relaxed mb-6;
+}
+.article-body h2 {
+  @apply font-heading text-2xl sm:text-3xl font-extrabold text-ink-dark mt-10 mb-4 leading-snug;
+}
+.article-body h3,
+.article-body h4 {
+  @apply font-heading text-xl sm:text-2xl font-bold text-ink-dark mt-8 mb-3;
+}
+.article-body blockquote {
+  @apply my-8 p-6 md:p-7 bg-paper-dark border-l-4 border-ink-blue rounded-r-2xl font-body italic text-base sm:text-lg text-ink-dark;
+}
+.article-body blockquote p {
+  @apply m-0 text-ink-dark;
+}
+.article-body ul {
+  @apply flex flex-col gap-3 my-6 pl-1;
+}
+.article-body ul > li {
+  @apply relative pl-[1.125rem] text-base text-ink-dark font-medium leading-relaxed;
+}
+.article-body ul > li::before {
+  content: "";
+  @apply absolute left-0 top-2.5 w-1.5 h-1.5 rounded-full bg-coral;
+}
+.article-body ol {
+  @apply flex flex-col gap-3 my-6 pl-6 list-decimal;
+}
+.article-body ol > li {
+  @apply text-base text-ink-dark font-medium leading-relaxed;
+}
+.article-body a {
+  @apply text-ink-blue underline underline-offset-2 hover:text-coral;
+}
+.article-body strong {
+  @apply font-bold text-ink-dark;
+}
+.article-body img {
+  @apply my-8 w-full h-auto rounded-2xl border border-line-blue/60 bg-paper-dark;
 }
