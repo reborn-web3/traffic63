@@ -19,6 +19,22 @@ export const CONTACTS = {
 } as const;
 
 /**
+ * Who stands behind the site: used by /privacy (оператор ПД) and /terms (исполнитель).
+ * TODO(confirm): fill in the real details. Until `name` is set, the pages
+ * show no requisites block, and an offer without the seller's name is weak.
+ */
+export const LEGAL = {
+  /** e.g. «ИП Иванов Иван Иванович» or «ООО „Трафик 63“». */
+  name: "",
+  inn: "",
+  /** ОГРНИП for an ИП, ОГРН for an ООО. */
+  ogrn: "",
+  address: "",
+  /** Date of the current edition of /privacy and /terms. */
+  edition: "5 декабря 2026 г.",
+} as const;
+
+/**
  * «Старт» — the entry tariff. Service and niche pages sell it, so these two
  * numbers are the ones most pages quote.
  */
