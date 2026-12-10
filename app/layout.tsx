@@ -1,8 +1,10 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { Nunito, Geist, Lora } from "next/font/google";
 import { jsonLdOrganization, jsonLdLocalBusiness, jsonLdWebSite } from "@/lib/jsonld";
 import { CookieBanner } from "@/components/layout/CookieBanner";
 import UtmCapture from "@/components/layout/UtmCapture";
+import YandexMetrikaHit from "@/components/layout/YandexMetrikaHit";
 import { contentSecurityPolicy } from "@/lib/csp";
 import Script from "next/script";
 import "./globals.css";
@@ -101,11 +103,40 @@ export default function RootLayout({
         <link rel="icon" href="/favicon-32x32.png?v=2" type="image/png" sizes="32x32" />
         <link rel="icon" href="/favicon-16x16.png?v=2" type="image/png" sizes="16x16" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
+        {/* Yandex.Metrika counter */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function(m,e,t,r,i,k,a){
+                m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
+                m[i].l=1*new Date();
+                for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
+                k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
+              })(window, document,'script','https://mc.yandex.ru/metrika/tag.js?id=114972517', 'ym');
+
+              ym(114972517, 'init', {ssr:true, webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+            `,
+          }}
+        />
+        {/* /Yandex.Metrika counter */}
       </head>
       <body suppressHydrationWarning>
+        <noscript>
+          <div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="https://mc.yandex.ru/watch/114972517"
+              style={{ position: "absolute", left: "-9999px" }}
+              alt=""
+            />
+          </div>
+        </noscript>
         {children}
         <CookieBanner />
         <UtmCapture />
+        <Suspense fallback={null}>
+          <YandexMetrikaHit />
+        </Suspense>
         {/* Traffic63 Chatbot Embed (Active when NEXT_PUBLIC_CHATBOT_URL is configured) */}
         {process.env.NEXT_PUBLIC_CHATBOT_URL && (
           <Script

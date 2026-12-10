@@ -16,7 +16,7 @@ function originOf(url: string | undefined): string | null {
   }
 }
 
-/** Яндекс Метрика — единственный разрешённый сторонний скрипт (сейчас не подключена). */
+/** Яндекс Метрика — единственный разрешённый сторонний скрипт. */
 const METRIKA = "https://mc.yandex.ru";
 
 export function contentSecurityPolicy(): string {
