@@ -50,6 +50,8 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
   const contactId = `${uid}-contact`;
   const contactErrId = `${uid}-contact-err`;
   const messageId = `${uid}-message`;
+  const consentId = `${uid}-consent`;
+  const consentErrId = `${uid}-consent-err`;
 
   const nameRef = useRef<HTMLInputElement>(null);
   /** When the form was rendered: the lead function drops submissions faster than 3 s (bots). */
@@ -58,10 +60,12 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
     renderedAt.current = Date.now();
   }, []);
   const contactRef = useRef<HTMLInputElement>(null);
+  const consentRef = useRef<HTMLInputElement>(null);
 
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
   const [message, setMessage] = useState(defaultMessage || "");
+  const [consent, setConsent] = useState(false);
   const [prevDefault, setPrevDefault] = useState(defaultMessage);
 
   if (defaultMessage !== prevDefault) {
@@ -85,6 +89,7 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
 
   const [nameError, setNameError] = useState<string | null>(null);
   const [contactError, setContactError] = useState<string | null>(null);
+  const [consentError, setConsentError] = useState<string | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
@@ -143,8 +148,10 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
 
     const nErr = validateNameValue(name);
     const cErr = validateContactValue(contact);
+    const pErr = consent ? null : "Подтвердите согласие с политикой конфиденциальности";
     setNameError(nErr);
     setContactError(cErr);
+    setConsentError(pErr);
 
     if (nErr) {
       nameRef.current?.focus();
@@ -152,6 +159,10 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
     }
     if (cErr) {
       contactRef.current?.focus();
+      return;
+    }
+    if (pErr) {
+      consentRef.current?.focus();
       return;
     }
 
@@ -164,8 +175,7 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
         name: name.trim(),
         ...contactFields(contact),
         message: message.trim(),
-        // Visitor agrees by pressing the button (the note under the form links the policy).
-        consent: true,
+        consent,
         website: "",
         ts: renderedAt.current || Date.now(),
       });
@@ -174,10 +184,12 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
         setName("");
         setContact("");
         setMessage("");
+        setConsent(false);
         setNameDirty(false);
         setContactDirty(false);
         setNameError(null);
         setContactError(null);
+        setConsentError(null);
         setIsSuccess(true);
 
         setTimeout(() => {
@@ -380,12 +392,46 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
       >
         {!compact && submitButton}
 
-        <p className="text-xs text-pencil/80 leading-snug">
-          Нажимая кнопку, вы соглашаетесь с{" "}
-          <a href="/privacy" className="underline hover:text-ink-dark">
-            политикой конфиденциальности
-          </a>
-        </p>
+        <div className={`flex flex-col ${compact ? "items-center" : "items-start"}`}>
+          <div className="flex items-start gap-2.5">
+            <input
+              ref={consentRef}
+              id={consentId}
+              name="consent"
+              type="checkbox"
+              required
+              checked={consent}
+              aria-invalid={Boolean(consentError)}
+              aria-describedby={consentError ? consentErrId : undefined}
+              onChange={(e) => {
+                const checked = e.target.checked;
+                setConsent(checked);
+                if (checked) setConsentError(null);
+              }}
+              className={`mt-0.5 h-4 w-4 shrink-0 rounded border accent-ink-blue cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink-blue ${
+                consentError ? "border-rose-500 ring-2 ring-rose-500/30" : "border-line-blue"
+              }`}
+            />
+            <label
+              htmlFor={consentId}
+              className="text-xs text-pencil/80 leading-snug cursor-pointer select-none text-left"
+            >
+              Я согласен с{" "}
+              <a href="/privacy" className="underline hover:text-ink-dark">
+                политикой конфиденциальности
+              </a>
+            </label>
+          </div>
+          {consentError && (
+            <span
+              id={consentErrId}
+              role="alert"
+              className="text-xs text-rose-600 dark:text-rose-400 font-medium mt-1.5"
+            >
+              {consentError}
+            </span>
+          )}
+        </div>
       </div>
     </form>
   );
