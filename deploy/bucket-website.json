@@ -11,6 +11,14 @@
       "redirect": { "protocol": "PROTOCOL_HTTPS", "hostname": "traffic63.ru", "replaceKeyWith": "services/", "httpRedirectCode": "302" }
     },
     {
+      "condition": { "httpErrorCodeReturnedEquals": "404", "keyPrefixEquals": "blog/3000-roi-effektivnaya-vk-reklama-or-reklamnyi-keis" },
+      "redirect": { "protocol": "PROTOCOL_HTTPS", "hostname": "traffic63.ru", "replaceKeyWith": "blog/tomatis-samara-reklama-vkontakte/", "httpRedirectCode": "301" }
+    },
+    {
+      "condition": { "httpErrorCodeReturnedEquals": "404", "keyPrefixEquals": "blog/keis-prodvizhenie-detskogo-centra-tomatis-samara" },
+      "redirect": { "protocol": "PROTOCOL_HTTPS", "hostname": "traffic63.ru", "replaceKeyWith": "works/", "httpRedirectCode": "301" }
+    },
+    {
       "condition": { "httpErrorCodeReturnedEquals": "404", "keyPrefixEquals": "admin" },
       "redirect": { "protocol": "PROTOCOL_HTTPS", "hostname": "traffic63.ru", "replaceKeyWith": "", "httpRedirectCode": "301" }
     }

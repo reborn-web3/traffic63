@@ -28,30 +28,28 @@ const work = (id: string) => WORKS.find((w) => w.id === id)!;
 
 const CASES: Case[] = [
   {
-    // Published case study (Sanity blog): VK ads for «Томатис Самара».
-    key: "tomatis-vk-ads",
-    client: "Томатис Самара · VK Реклама",
-    title: "Каждая 1 000 ₽ рекламы вернула 30 000 ₽ выручки",
-    stat: { value: "3000%", label: "ROI" },
-    href: "/blog/3000-roi-effektivnaya-vk-reklama-or-reklamnyi-keis",
+    key: "rtc-direct",
+    client: "RTC Телеком · Яндекс Директ",
+    title: "9 оптовых заявок по 553 ₽ за первую неделю",
+    stat: { value: "9", label: "заявок" },
+    href: work("rtc-direct").caseHref!,
     cta: "Читать кейс",
   },
   {
-    key: "tomatis",
+    key: "tomatis-vk-ads",
+    client: "Томатис Самара · ВКонтакте",
+    title: "8 клиентов на курс при бюджете 3 093 ₽",
+    stat: { value: "8", label: "клиентов" },
+    href: work("tomatis-vk-ads").caseHref!,
+    cta: "Читать кейс",
+  },
+  {
+    key: "tomatis-site",
     client: "Томатис Самара",
-    title: "Сайт и сообщество ВКонтакте для центра",
+    title: "Сайт детского центра: записи из поиска без рекламы",
     img: { src: "/images/cases/tomatis-hero.webp", width: 1024, height: 550 },
     href: work("tomatis-site").caseHref!,
     cta: "Читать кейс",
-  },
-  {
-    key: "rtc",
-    client: "РТС-Телеком",
-    title: "Корпоративный сайт с каталогом",
-    img: { src: "/images/cases/rtc-telecom.webp", width: 536, height: 288 },
-    href: `https://${work("rtc-telecom").url}`,
-    external: true,
-    cta: "Смотреть сайт",
   },
 ];
 
