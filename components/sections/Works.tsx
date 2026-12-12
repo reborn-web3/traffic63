@@ -6,15 +6,20 @@ import { Section, SectionHead } from "@/components/ui/SectionHead";
 
 const WorkCard = ({ work }: { work: Work }) => (
   <article className="group flex flex-col rounded-[24px] border border-line-blue bg-paper overflow-hidden shadow-sm">
-    <div className="relative aspect-[16/10] bg-paper-dark overflow-hidden border-b border-line-blue/70">
+    <div className="relative aspect-[16/9] bg-paper-dark overflow-hidden border-b border-line-blue/70">
       {work.media.type === "image" ? (
-        <Image
-          src={work.media.src}
-          alt={work.media.alt}
-          fill
-          sizes="(max-width: 768px) 90vw, 360px"
-          className="object-cover object-left-top transition-transform duration-500 group-hover:scale-[1.03]"
-        />
+        <>
+          <Image
+            src={work.media.src}
+            alt={work.media.alt}
+            fill
+            sizes="(max-width: 640px) 90vw, (max-width: 1024px) 45vw, 400px"
+            className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          />
+          {work.caseHref && (
+            <Link href={work.caseHref} className="absolute inset-0" tabIndex={-1} aria-hidden="true" />
+          )}
+        </>
       ) : (
         <LazyVideo
           className="absolute inset-0 w-full h-full object-cover"
@@ -25,13 +30,13 @@ const WorkCard = ({ work }: { work: Work }) => (
         />
       )}
     </div>
-    <div className="flex flex-col gap-1.5 p-5 md:p-6">
+    <div className="flex flex-1 flex-col gap-1.5 p-5 md:p-6">
       <span className="font-body text-xs font-bold text-coral">{work.client}</span>
       <h3 className="font-heading text-lg font-extrabold text-ink-dark leading-snug">{work.title}</h3>
       <p className="font-body text-sm text-pencil leading-relaxed">{work.text}</p>
       {work.url && <span className="font-body text-xs text-pencil/80 mt-1">{work.url}</span>}
       {work.caseHref && (
-        <Link href={work.caseHref} className="mt-2 font-body text-sm font-bold text-ink-blue hover:text-coral transition-colors">
+        <Link href={work.caseHref} className="mt-auto pt-2 font-body text-sm font-bold text-ink-blue hover:text-coral transition-colors">
           Читать кейс →
         </Link>
       )}

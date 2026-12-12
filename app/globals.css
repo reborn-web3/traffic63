@@ -2857,6 +2857,50 @@ a:hover > .link-icon {
 .article-body strong {
   @apply font-bold text-ink-dark;
 }
+/* Images keep their natural size (small screenshots stay sharp), wide ones fit the column. */
 .article-body img {
-  @apply my-8 w-full h-auto rounded-2xl border border-line-blue/60 bg-paper-dark;
+  @apply block mx-auto my-8 max-w-full h-auto rounded-2xl border border-line-blue/60 bg-paper-dark;
+}
+/* `![alt](src)` + `*подпись*` on the next line = a figure with a caption. */
+.article-body p:has(> img) {
+  @apply my-10;
+}
+.article-body p > img {
+  @apply my-0;
+}
+.article-body p > img + em {
+  @apply block mt-3 text-center not-italic font-body text-sm text-pencil;
+}
+
+/* Tables. One row of values = a strip of result figures; more rows = a plain table. */
+.article-body table {
+  @apply w-full my-8 border-separate border-spacing-0 rounded-2xl border border-line-blue/70 bg-paper-dark overflow-hidden;
+  table-layout: fixed;
+}
+.article-body th,
+.article-body td {
+  @apply text-left align-top px-4 sm:px-5;
+}
+.article-body th {
+  @apply pt-4 pb-1 font-body text-xs sm:text-sm font-semibold text-pencil leading-snug;
+}
+.article-body td {
+  @apply py-3 border-t border-line-blue/60 font-body text-sm sm:text-base font-medium text-ink-dark leading-snug;
+}
+.article-body tbody tr:only-child td {
+  @apply pt-1 pb-4 border-t-0 font-heading text-xl sm:text-2xl lg:text-[28px] font-extrabold text-ink-blue tracking-tight leading-tight;
+}
+.article-body th + th,
+.article-body td + td {
+  @apply border-l border-line-blue/60;
+}
+@media (max-width: 639px) {
+  /* Wide result strips scroll sideways instead of squeezing the figures. */
+  .article-body table:has(tbody tr:only-child) {
+    @apply block overflow-x-auto;
+  }
+  .article-body table:has(tbody tr:only-child) th,
+  .article-body table:has(tbody tr:only-child) td {
+    @apply min-w-[7.5rem];
+  }
 }

@@ -75,7 +75,7 @@ const SupportMock = () => (
   </Card>
 );
 
-/** Ads: a search-ad snippet (illustration) plus the real ROI case. */
+/** Ads: a search-ad snippet (illustration) plus the real VK ads case. */
 const AdsMock = () => (
   <div className="relative w-full max-w-[460px] flex flex-col gap-4">
     <div aria-hidden="true">
@@ -101,12 +101,12 @@ const AdsMock = () => (
     </Card>
     </div>
     <Link
-      href="/blog/3000-roi-effektivnaya-vk-reklama-or-reklamnyi-keis"
+      href="/blog/tomatis-samara-reklama-vkontakte/"
       className="group ml-auto -mt-8 mr-[-4%] w-[78%] flex items-center gap-4 rounded-[22px] p-4 pr-5 text-white bg-gradient-to-br from-[#1e3a8a] to-[#2563eb] shadow-[0_20px_50px_-15px_rgba(37,99,235,0.55)] transition-transform hover:-translate-y-1"
     >
-      <span className="ads-roi font-black italic leading-none">3000%</span>
+      <span className="ads-roi font-black italic leading-none">8</span>
       <span className="flex flex-col text-sm leading-snug">
-        <strong>ROI во VK Рекламе</strong>
+        <strong>клиентов из рекламы ВКонтакте</strong>
         <span className="text-white/75 whitespace-nowrap">кейс «Томатис Самара» →</span>
       </span>
     </Link>

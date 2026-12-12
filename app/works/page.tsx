@@ -7,9 +7,9 @@ import { Works } from "@/components/sections/Works";
 import { SERVICE_LINKS } from "@/lib/nav";
 
 export const metadata: Metadata = {
-  title: "Наши работы: сайты и сообщества ВКонтакте | traffic63",
+  title: "Наши работы: сайты, реклама, ВКонтакте и карты | traffic63",
   description:
-    "Реальные проекты traffic63: сайты для компаний и медицинских центров, оформление и ведение сообществ ВКонтакте.",
+    "Реальные проекты traffic63 с цифрами: сайты, реклама в Яндекс Директе и ВКонтакте, сообщества ВКонтакте и карточки на картах.",
   alternates: { canonical: "/works/" },
 };
 
