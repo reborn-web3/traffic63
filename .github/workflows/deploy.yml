@@ -11,6 +11,8 @@ name: Build & Deploy
 #   NEXT_PUBLIC_SITE_ID    traffic63 (ключ сайта в platform/sites.json)
 #   NEXT_PUBLIC_LEAD_URL   https://d5d5gifsl59h2bbi3hii.y3q8o1jq.apigw.yandexcloud.net/lead
 #                          (API Gateway traffic63-api → функция lead; позже — api.traffic63.ru)
+#   NEXT_PUBLIC_SMARTCAPTCHA_KEY  клиентский ключ Yandex SmartCaptcha (необязательно; пусто — без капчи).
+#                          Задать ДО включения `captcha: true` у сайта в platform/sites.json — lib/captcha.ts
 # Секреты окружения production:
 #   AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY — статический ключ сервисного аккаунта
 #   sa-deploy-traffic63 (права — только ACL на бакет traffic63.ru). Ротация раз в 90 дней:
@@ -50,6 +52,7 @@ jobs:
     env:
       NEXT_PUBLIC_SITE_ID: ${{ vars.NEXT_PUBLIC_SITE_ID }}
       NEXT_PUBLIC_LEAD_URL: ${{ vars.NEXT_PUBLIC_LEAD_URL }}
+      NEXT_PUBLIC_SMARTCAPTCHA_KEY: ${{ vars.NEXT_PUBLIC_SMARTCAPTCHA_KEY }}
 
     steps:
       - name: Check settings

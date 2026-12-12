@@ -16,7 +16,9 @@ function originOf(url: string | undefined): string | null {
   }
 }
 
-/** Яндекс Метрика — единственный разрешённый сторонний скрипт. */
+import { CAPTCHA_ORIGINS } from "./captcha";
+
+/** Яндекс Метрика — разрешённый сторонний скрипт. */
 const METRIKA = "https://mc.yandex.ru";
 
 export function contentSecurityPolicy(): string {
@@ -24,15 +26,17 @@ export function contentSecurityPolicy(): string {
   // Переменные NEXT_PUBLIC_* подставляются при сборке — обращаться только буквально.
   const lead = originOf(process.env.NEXT_PUBLIC_LEAD_URL);
   const chatbot = originOf(process.env.NEXT_PUBLIC_CHATBOT_URL);
+  // SmartCaptcha (lib/captcha.ts) — только если на сборку задан её ключ.
+  const captcha = process.env.NEXT_PUBLIC_SMARTCAPTCHA_KEY ? CAPTCHA_ORIGINS : [];
   const directives: Record<string, string[]> = {
     "default-src": ["'self'"],
-    "script-src": ["'self'", "'unsafe-inline'", METRIKA, ...(chatbot ? [chatbot] : []), ...(dev ? ["'unsafe-eval'"] : [])],
-    "connect-src": ["'self'", ...(lead ? [lead] : []), ...(chatbot ? [chatbot] : []), METRIKA, ...(dev ? ["ws:"] : [])],
-    "img-src": ["'self'", "data:", METRIKA],
+    "script-src": ["'self'", "'unsafe-inline'", METRIKA, ...captcha, ...(chatbot ? [chatbot] : []), ...(dev ? ["'unsafe-eval'"] : [])],
+    "connect-src": ["'self'", ...(lead ? [lead] : []), ...(chatbot ? [chatbot] : []), METRIKA, ...captcha, ...(dev ? ["ws:"] : [])],
+    "img-src": ["'self'", "data:", METRIKA, ...captcha],
     "media-src": ["'self'"],
     "style-src": ["'self'", "'unsafe-inline'"],
     "font-src": ["'self'"],
-    "frame-src": chatbot ? [chatbot] : ["'none'"],
+    "frame-src": chatbot || captcha.length ? [...(chatbot ? [chatbot] : []), ...captcha] : ["'none'"],
     "form-action": ["'self'"],
     "object-src": ["'none'"],
     "base-uri": ["'self'"],

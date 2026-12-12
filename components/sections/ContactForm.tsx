@@ -3,6 +3,7 @@
 import React, { FormEvent, useEffect, useId, useRef, useState } from "react";
 import { PREFILL_EVENT } from "@/lib/prefill";
 import { submitLead, type LeadInput, type LeadResult } from "@/lib/lead";
+import { captchaKey, getCaptchaToken } from "@/lib/captcha";
 
 interface ContactFormProps {
   defaultMessage?: string;
@@ -39,7 +40,9 @@ const contactFields = (raw: string): Pick<LeadInput, "phone" | "email" | "contac
 const SUBMIT_ERRORS: Partial<Record<Extract<LeadResult, { ok: false }>["error"], string>> = {
   validation: "Проверьте телефон или контакт — похоже, в нём опечатка.",
   rate_limit: "Слишком много попыток. Подождите минуту и отправьте ещё раз.",
+  captcha: "Не удалось подтвердить, что вы не робот. Попробуйте отправить ещё раз.",
 };
+const CAPTCHA_CLOSED = "Чтобы отправить заявку, пройдите короткую проверку.";
 const FALLBACK_ERROR =
   "Не получилось отправить заявку. Позвоните нам: +7 919 803-72-32 или напишите в Telegram @manager_traffic63.";
 
@@ -61,6 +64,7 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
   }, []);
   const contactRef = useRef<HTMLInputElement>(null);
   const consentRef = useRef<HTMLInputElement>(null);
+  const captchaRef = useRef<HTMLDivElement>(null);
 
   const [name, setName] = useState("");
   const [contact, setContact] = useState("");
@@ -138,10 +142,10 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
     e.preventDefault();
     if (isSubmitting) return;
 
-    const honeypot = (
-      e.currentTarget.elements.namedItem("botcheck") as HTMLInputElement | null
-    )?.checked;
-    if (honeypot) return;
+    // Ловушку проверяет функция lead: отвечает «успехом», но заявку не отправляет.
+    const honeypot = Boolean(
+      (e.currentTarget.elements.namedItem("botcheck") as HTMLInputElement | null)?.checked,
+    );
 
     setNameDirty(true);
     setContactDirty(true);
@@ -170,13 +174,24 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
     setSubmitError(null);
 
     try {
+      let captcha = "";
+      if (!honeypot && captchaRef.current) {
+        const check = await getCaptchaToken(captchaRef.current);
+        if (!check.ok) {
+          setSubmitError(check.reason === "closed" ? CAPTCHA_CLOSED : FALLBACK_ERROR);
+          return;
+        }
+        captcha = check.token;
+      }
+
       const result = await submitLead({
         form: "contact",
         name: name.trim(),
         ...contactFields(contact),
         message: message.trim(),
         consent,
-        website: "",
+        captcha,
+        website: honeypot ? "1" : "",
         ts: renderedAt.current || Date.now(),
       });
 
@@ -433,6 +448,24 @@ export const ContactForm = ({ defaultMessage, compact = false }: ContactFormProp
           )}
         </div>
       </div>
+
+      {captchaKey() && (
+        <>
+          <div ref={captchaRef} />
+          {/* SmartCaptcha обязывает сообщать о себе, если её значок скрыт (hideShield) */}
+          <p className={`text-[11px] leading-snug text-pencil/60 ${compact ? "text-center" : "text-left"}`}>
+            Форма защищена Yandex SmartCaptcha.{" "}
+            <a
+              href="https://yandex.ru/legal/smartcaptcha_notice/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline hover:text-ink-dark"
+            >
+              Условия обработки данных
+            </a>
+          </p>
+        </>
+      )}
     </form>
   );
 };
